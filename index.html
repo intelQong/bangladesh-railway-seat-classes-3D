@@ -3,14 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>বাংলাদেশের ট্রেন: পথ, সময়, ভাড়া ও টিকিটের শ্রেণির মানে | Bangladesh train finder</title>
-<meta name="description" content="কোন ট্রেন কোথায় যায়, কোথায় থামে, কবে বন্ধ, আর F_BERTH, SHOVAN, S_CHAIR ও SNIGDHA মানে কী, সহজ বাংলায়। Find a train between two stations in Bangladesh. See the route on a map, times, off days, stops, and what F_BERTH, SHOVAN, S_CHAIR and SNIGDHA mean. In Bangla and English.">
+<title>ট্রেনের সময়সূচি ও ভাড়া: বাংলাদেশের ট্রেন খুঁজুন | Bangladesh train schedule and fares</title>
+<meta name="description" content="বাংলাদেশের ২৪৬টি ট্রেনের সময়সূচি, থামার স্টেশন ও সাপ্তাহিক বন্ধের দিন, সঙ্গে ভাড়া ও মানচিত্রে পথ। Find a train between two stations in Bangladesh: times, stops, off days, ticket fares and the route on a map.">
 <link rel="canonical" href="https://intelqong.github.io/bangladesh-railway-seat-classes-3D/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="বাংলাদেশের ট্রেন খুঁজুন | Bangladesh train finder">
-<meta property="og:description" content="ট্রেনের পথ, সময়, বন্ধের দিন ও টিকিটের শ্রেণির মানে। Find a train, see its route on a map, and learn what the ticket class means. In English and Bangla.">
+<meta property="og:title" content="ট্রেনের সময়সূচি ও ভাড়া: বাংলাদেশের ট্রেন খুঁজুন | Bangladesh train schedule and fares">
+<meta property="og:description" content="বাংলাদেশের ২৪৬টি ট্রেনের সময়সূচি, থামার স্টেশন ও সাপ্তাহিক বন্ধের দিন, সঙ্গে ভাড়া ও মানচিত্রে পথ। Find a train between two stations in Bangladesh: times, stops, off days, ticket fares and the route on a map.">
 <meta property="og:url" content="https://intelqong.github.io/bangladesh-railway-seat-classes-3D/">
 <meta property="og:image" content="https://intelqong.github.io/bangladesh-railway-seat-classes-3D/img/finder.jpg">
+<meta property="og:image:alt" content="The train finder with a route drawn on a map of Bangladesh">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Bangladesh train finder","alternateName":"বাংলাদেশের ট্রেন খুঁজুন","url":"https://intelqong.github.io/bangladesh-railway-seat-classes-3D/","inLanguage":["bn","en"],"description":"An independent guide to train times, stops, off days, fares and ticket classes in Bangladesh. Not run by Bangladesh Railway.","creator":{"@type":"Organization","name":"intelQong","url":"https://github.com/intelQong"}}</script>
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700&family=Hind+Siliguri:wght@400;600&display=swap">
@@ -27,7 +30,7 @@
 </header>
 <main class="find">
   <form id="form" autocomplete="off">
-    <h1><span class="en" lang="en">Find your train</span><span class="bn" lang="bn">আপনার ট্রেন খুঁজুন</span></h1>
+    <h1><span class="en" lang="en">Find a Bangladesh train</span><span class="bn" lang="bn">বাংলাদেশের ট্রেন খুঁজুন</span></h1>
     <div class="modes" role="group" aria-label="যেভাবে খুঁজবেন" data-label-en="Search by" data-label-bn="যেভাবে খুঁজবেন">
       <button type="button" data-mode="place" aria-pressed="true"><span class="en" lang="en">By station</span><span class="bn" lang="bn">স্টেশন দিয়ে</span></button>
       <button type="button" data-mode="train" aria-pressed="false"><span class="en" lang="en">By train</span><span class="bn" lang="bn">ট্রেনের নামে</span></button>
@@ -54,6 +57,7 @@
     </div>
     <div id="list"></div>
     <div class="tips">
+      <p><span class="en" lang="en">Times, stops and weekly off days for 246 trains and 428 stations in Bangladesh, with fares where we have them.</span><span class="bn" lang="bn">বাংলাদেশের ২৪৬টি ট্রেন ও ৪২৮টি স্টেশনের সময়সূচি, বিরতি ও সাপ্তাহিক বন্ধের দিন। যেখানে জানা আছে, সেখানে ভাড়াও।</span></p>
       <p><a href="classes.html#compare"><span class="en" lang="en">See how the ticket classes differ</span><span class="bn" lang="bn">টিকিটের শ্রেণিগুলোর পার্থক্য দেখুন</span></a></p>
       <h3><span class="en" lang="en">Before you book</span><span class="bn" lang="bn">টিকিট কাটার আগে</span></h3>
       <ul><li><span class="en" lang="en">Buy only from the official site, the <a href="https://play.google.com/store/apps/details?id=com.shohoz.dtrainpwa">Rail Sheba app</a> or a station counter. Other apps that claim to sell tickets are not official.</span><span class="bn" lang="bn">শুধু সরকারি টিকিট সাইট, <a href="https://play.google.com/store/apps/details?id=com.shohoz.dtrainpwa">রেল সেবা অ্যাপ</a> বা স্টেশনের কাউন্টার থেকে টিকিট কিনুন। টিকিট বিক্রির দাবি করা অন্য অ্যাপ সরকারি নয়।</span></li><li><span class="en" lang="en">Online sales open 10 days before the journey, with up to 4 tickets in one order.</span><span class="bn" lang="bn">অনলাইনে যাত্রার ১০ দিন আগে থেকে টিকিট পাওয়া যায়, একবারে সর্বোচ্চ ৪টি।</span></li><li><span class="en" lang="en">You need an account checked against your NID.</span><span class="bn" lang="bn">এনআইডি দিয়ে যাচাই করা অ্যাকাউন্ট লাগে।</span></li><li><span class="en" lang="en">A seat in an extra coach costs more: 20% for Shovan classes, 30% for Snigdha and above.</span><span class="bn" lang="bn">অতিরিক্ত বগির টিকিটে ভাড়া বেশি: শোভন শ্রেণিতে ২০%, স্নিগ্ধা ও তার ওপরের শ্রেণিতে ৩০%।</span></li><li><span class="en" lang="en">People aged 65 or over get 25% off, up to twice a week.</span><span class="bn" lang="bn">৬৫ বা তার বেশি বয়সীরা ২৫% ছাড় পান, সপ্তাহে সর্বোচ্চ দুবার।</span></li><li><span class="en" lang="en">Money taken but no ticket? Your bank or mobile wallet returns it within 8 business days.</span><span class="bn" lang="bn">টাকা কেটেছে কিন্তু টিকিট পাননি? ব্যাংক বা মোবাইল ওয়ালেট ৮ কর্মদিবসের মধ্যে টাকা ফেরত দেয়।</span></li><li><span class="en" lang="en">No ticket in your email? Check the spam folder, or download it from the purchase history in your account.</span><span class="bn" lang="bn">ইমেইলে টিকিট আসেনি? স্প্যাম ফোল্ডার দেখুন, অথবা অ্যাকাউন্টের পারচেজ হিস্ট্রি থেকে নামিয়ে নিন।</span></li></ul>

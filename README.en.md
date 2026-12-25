@@ -1,8 +1,8 @@
 [বাংলা](README.md) · **English**
 
-# Bangladesh train finder
+# Bangladesh train finder: schedule, stops and fares
 
-Which train goes where, where it stops, which day it is off, what it costs, and what `F_BERTH` or `SHOVAN` on a ticket means. In Bangla and English.
+Find train times, stops, weekly off days and ticket fares between two stations in Bangladesh, and see what `SNIGDHA`, `S_CHAIR` or `F_BERTH` on a ticket means. In Bangla and English.
 
 **[Find a train](https://intelqong.github.io/bangladesh-railway-seat-classes-3D/)** · **[See the ticket classes](https://intelqong.github.io/bangladesh-railway-seat-classes-3D/classes.html)**
 
@@ -23,7 +23,7 @@ Which train goes where, where it stops, which day it is off, what it costs, and 
 - **Fare button:** opens the official ticket site with your stations, the next running day and a class filled in. You need to be signed in there
 - **Ticket classes:** all nine in plain words, compared, with a 3D look inside
 
-## Ticket classes
+## What the ticket classes mean
 
 The pictures are drawings with estimated sizes. Your coach may look different.
 
