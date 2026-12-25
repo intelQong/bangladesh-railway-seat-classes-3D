@@ -7,7 +7,7 @@
 Timetable: https://github.com/hussain-ahmed2/bd-railway-data (MIT)
 Tracks:    https://download.geofabrik.de/asia/bangladesh.html (OpenStreetMap, ODbL)
 
-The data was corrected by hand on December 25, 2026. Running this again undoes those corrections.
+The trains were corrected on December 25, 2026 from a timetable file supplied to the project. Running this again undoes those corrections.
 """
 import heapq
 import json
