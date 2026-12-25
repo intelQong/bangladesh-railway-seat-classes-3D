@@ -16,6 +16,7 @@ Which train goes where, where it stops, which day it is off, what it costs, and 
 - Routes drawn along the real tracks on a 3D map
 - Times, every stop, and the weekly off day
 - Each class explained in plain words, compared and priced
+- A 3D look inside all nine classes (drawn, with estimated sizes)
 
 ## Ticket classes
 

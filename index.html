@@ -12,14 +12,15 @@
 <meta property="og:url" content="https://intelqong.github.io/bangladesh-railway-seat-classes-3D/">
 <meta property="og:image" content="https://intelqong.github.io/bangladesh-railway-seat-classes-3D/img/finder.jpg">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700&family=Hind+Siliguri:wght@400;600&display=swap">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="js/map.js"></script>
 </head>
 <body class="finder">
 <header class="top">
-  <nav aria-label="Pages"><a href="./" aria-current="page"><span class="en" lang="en">Find a train</span><span class="bn" lang="bn">ট্রেন খুঁজুন</span></a><a href="classes.html"><span class="en" lang="en">Ticket classes</span><span class="bn" lang="bn">টিকিটের শ্রেণি</span></a></nav>
-  <div class="langs" role="group" aria-label="Language">
+  <nav aria-label="পাতা" data-label-en="Pages" data-label-bn="পাতা"><a href="./" aria-current="page"><span class="en" lang="en">Find a train</span><span class="bn" lang="bn">ট্রেন খুঁজুন</span></a><a href="classes.html"><span class="en" lang="en">Ticket classes</span><span class="bn" lang="bn">টিকিটের শ্রেণি</span></a></nav>
+  <div class="langs" role="group" aria-label="ভাষা" data-label-en="Language" data-label-bn="ভাষা">
     <button type="button" data-set-lang="bn" aria-pressed="true" lang="bn">বাংলা</button>
     <button type="button" data-set-lang="en" aria-pressed="false" lang="en">English</button>
   </div>
@@ -27,13 +28,13 @@
 <main class="find">
   <form id="form" autocomplete="off">
     <h1><span class="en" lang="en">Find your train</span><span class="bn" lang="bn">আপনার ট্রেন খুঁজুন</span></h1>
-    <div class="modes" role="group" aria-label="Search by">
+    <div class="modes" role="group" aria-label="যেভাবে খুঁজবেন" data-label-en="Search by" data-label-bn="যেভাবে খুঁজবেন">
       <button type="button" data-mode="place" aria-pressed="true"><span class="en" lang="en">By station</span><span class="bn" lang="bn">স্টেশন দিয়ে</span></button>
       <button type="button" data-mode="train" aria-pressed="false"><span class="en" lang="en">By train</span><span class="bn" lang="bn">ট্রেনের নামে</span></button>
     </div>
     <div class="ends" id="byplace">
       <label><span class="en" lang="en">From</span><span class="bn" lang="bn">কোথা থেকে</span><input id="from" list="stations" enterkeyhint="next"></label>
-      <button type="button" id="swap" aria-label="Swap From and To"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15M4 15l4 4 4-4M16 20V5M12 9l4-4 4 4"/></svg></button>
+      <button type="button" id="swap" aria-label="শুরু ও গন্তব্য অদলবদল করুন" data-label-en="Swap From and To" data-label-bn="শুরু ও গন্তব্য অদলবদল করুন"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15M4 15l4 4 4-4M16 20V5M12 9l4-4 4 4"/></svg></button>
       <label><span class="en" lang="en">To</span><span class="bn" lang="bn">কোথায় যাবেন</span><input id="to" list="stations" enterkeyhint="search"></label>
     </div>
     <label id="bytrain" hidden><span class="en" lang="en">Train name or number</span><span class="bn" lang="bn">ট্রেনের নাম বা নম্বর</span><input id="train" list="trains" enterkeyhint="search"></label>

@@ -1,4 +1,5 @@
 // Page behaviour: language, fares, seat plans, photos and the 3D view.
+import { NONSTOP, price } from './js/trips.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement, SVG = 'http://www.w3.org/2000/svg';
 const store = { get: k => { try { return localStorage.getItem('seatguide.' + k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem('seatguide.' + k, v); } catch { /* private mode */ } } };
@@ -28,20 +29,28 @@ function drawPlan(box) {
 }
 
 // ---- Fares ----
+// Uses the train finder's distances and fare rule where it has them, so both pages show the same price.
+function currentFares(r, km) {
+  const sells = n => (!r.only || r.only.includes(n)) && !r.except?.includes(n);
+  const row = km.pairs[[r.from, r.to].sort().join('|')]?.find(([, trains]) => trains.some(sells));
+  if (!row) return r;
+  const trains = row[1].filter(sells), codes = new Set([...Object.keys(r.fares), ...trains.flatMap(n => km.classes[n] || [])]);
+  return { ...r, current: true, sourceName: 'Smart Route BD', sourceUrl: 'https://smartroutebd.com/', fares: Object.fromEntries([...codes].map(c => [c, price(c, row[0], trains.every(n => NONSTOP.includes(n)))])) };
+}
 function showFares() {
   const big = $('#bigfare'), sel = $('#route');
   if (!state.routes) { big.replaceChildren(el('small', say('Fares could not be loaded.', 'ভাড়া লোড করা যায়নি।'))); return; }
   const r = state.routes.find(x => x.id === state.route) || state.routes[0], name = say(r.en, r.bn);
   sel.replaceChildren(...state.routes.map(x => { const o = el('option', say(x.en, x.bn)); o.value = x.id; o.selected = x === r; return o; }));
-  const status = r.confirmed && r.checkedOn ? say('Checked on the official ticket site on ', 'সরকারি টিকিট সাইটে দেখা হয়েছে: ') + day(r.checkedOn) : say('Reported fare from ', 'সংবাদ বা গাইডে প্রকাশিত ভাড়া, কার্যকর ') + day(r.effective) + say('. Not yet confirmed.', '। এখনো নিশ্চিত করা হয়নি।');
+  const status = r.current ? say('Bangladesh Railway fare, December 2026.', 'বাংলাদেশ রেলওয়ের ভাড়া, ডিসেম্বর ২০২৬।') : r.confirmed && r.checkedOn ? say('Checked on the official ticket site on ', 'সরকারি টিকিট সাইটে দেখা হয়েছে: ') + day(r.checkedOn) : say('Reported fare from ', 'সংবাদ বা গাইডে প্রকাশিত ভাড়া, কার্যকর ') + day(r.effective) + say('. Not yet confirmed.', '। এখনো নিশ্চিত করা হয়নি।');
   const f = r.fares[state.code];
-  big.replaceChildren(document.createTextNode(f ? taka(f) : say('No fare listed', 'ভাড়া জানা নেই')), el('small', status));
+  big.replaceChildren(document.createTextNode(taka(f || price(state.code, 200))), el('small', f ? status : say('Example for 200 km. We have no fare for this class on the route below.', '২০০ কিমির উদাহরণ। নিচের পথে এই শ্রেণির ভাড়া আমাদের কাছে নেই।')));
   $('#routename').textContent = name;
   const list = ORDER.filter(c => r.fares[c]).sort((a, b) => r.fares[a] - r.fares[b]), max = Math.max(...list.map(c => r.fares[c]));
   $('#bars').replaceChildren(...list.map(c => { const d = el('div', '', 'bar'), v = el('span', taka(r.fares[c])); d.dataset.c = c; v.style.width = Math.max(28, r.fares[c] / max * 100) + '%'; d.append(el('b', c), v); return d; }));
   const src = $('#faresource'); src.replaceChildren(document.createTextNode(status + ' ' + say('Source: ', 'সূত্র: ')));
   if (/^https:\/\//.test(r.sourceUrl || '')) { const a = el('a', r.sourceName); a.href = r.sourceUrl; src.append(a); } else src.append(r.sourceName || '');
-  for (const art of $$('article')) { const v = r.fares[art.dataset.code]; $('[data-fare]', art).textContent = v ? name + ': ' + taka(v) : ''; }
+  for (const art of $$('article')) { const v = r.fares[art.dataset.code]; $('[data-fare]', art).textContent = v ? name + ': ' + taka(v) : say('Example for 200 km: ', '২০০ কিমির উদাহরণ: ') + taka(price(art.dataset.code, 200)); }
 }
 
 // ---- Photos: shown only with permission written down ----
@@ -49,7 +58,6 @@ function showPhotos() {
   for (const art of $$('article')) {
     const ok = state.photos.filter(p => p.class === art.dataset.code && p.permission === true && p.credit && p.permissionNote && /^photos\/[\w-]+\.(jpe?g|png|webp)$/i.test(p.file || ''));
     const box = $('[data-photo]', art); box.replaceChildren();
-    if (!ok.length) box.append(el('p', say('No real photo yet.', 'এখনো আসল ছবি নেই।')));
     for (const p of ok) {
       const f = el('figure'), i = el('img'); i.src = p.file; i.loading = 'lazy'; i.alt = say('Inside ', 'ভেতরের ছবি: ') + art.dataset.code + (p.train ? ', ' + p.train : '');
       f.append(i, el('figcaption', [p.train, p.date && /^\d{4}-\d\d-\d\d$/.test(p.date) ? day(p.date) : '', say('Photo: ', 'ছবি: ') + p.credit].filter(Boolean).join(' · '))); box.append(f);
@@ -61,18 +69,27 @@ function showPhotos() {
 function setLang(l) {
   root.dataset.lang = root.lang = l; store.set('lang', l);
   for (const b of $$('[data-set-lang]')) b.setAttribute('aria-pressed', b.dataset.setLang === l);
-  $$('[data-plan]').forEach(drawPlan); showFares(); showPhotos(); if (view) view.hint();
+  for (const b of $$('[data-label-bn]')) b.setAttribute('aria-label', say(b.dataset.labelEn, b.dataset.labelBn));
+  $$('[data-plan]').forEach(drawPlan); showFares(); showPhotos(); still(); if (view) view.hint();
 }
 
 // ---- Choosing a class and a place to look from ----
+const SPOTS = { open: ['aisle', 'window', 'inner'], bench: ['aisle', 'window', 'inner'], cabseat: ['cabin', 'window', 'corridor'], cabbed: ['cabin', 'lower', 'upper'] };
+const article = code => $(`article[data-code=${code}]`);
 let view = null;
+function still() { // the drawing behind the 3D view, for when 3D can't start
+  const art = article(state.code), i = $('#still'), src = `img/${art.id}.jpg`; if (i.getAttribute('src') !== src) i.src = src;
+  i.alt = say('Drawing of the inside: ', 'ভেতরের আঁকা ছবি: ') + state.code + ', ' + $('.short .' + lang(), art).textContent;
+}
 function pick(code, spot = state.spot) {
+  const art = article(code), spots = SPOTS[$('[data-plan]', art).dataset.plan];
+  if (!spots.includes(spot)) spot = spots[0];
   state.code = code; state.spot = spot;
   for (const b of $$('[data-class]')) b.setAttribute('aria-pressed', b.dataset.class === code);
-  for (const b of $$('[data-spot]')) b.setAttribute('aria-pressed', b.dataset.spot === spot);
-  for (const d of $$('[data-for]')) d.hidden = d.dataset.for !== code;
-  $('#still').src = code === 'SNIGDHA' ? 'img/snigdha.jpg' : 'img/s-chair.jpg';
-  $('#still').alt = code === 'SNIGDHA' ? 'Drawing of a Snigdha coach: blue chairs, two on each side of the aisle' : 'Drawing of a Shovon Chair coach: red chairs, two on each side of the aisle';
+  for (const b of $$('[data-spot]')) { b.hidden = !spots.includes(b.dataset.spot); b.setAttribute('aria-pressed', b.dataset.spot === spot); }
+  $('#classname').replaceChildren(...$$('h3 span', art).flatMap(s => [s.cloneNode(true), ' ']));
+  $('#classshort').replaceChildren(...$$('.short span', art).map(s => s.cloneNode(true)));
+  $('#viewer').dataset.code = code; still();
   showFares(); if (view) view.go();
 }
 
@@ -86,7 +103,11 @@ const saved = store.get('lang');
 state.route = store.get('route');
 setLang(saved === 'bn' || saved === 'en' ? saved : 'bn');
 const load = f => fetch(f).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-load('data/fares.json').then(d => { state.routes = d.routes; showFares(); }).catch(() => showFares());
+const linked = $$('article').find(x => '#' + x.id === location.hash);
+if (linked) pick(linked.dataset.code); // came from a class link in the train finder
+Promise.all([load('data/fares.json'), load('data/fare-km.json').catch(() => ({ pairs: {}, classes: {} }))])
+  .then(([d, km]) => { state.routes = d.routes.map(r => currentFares(r, km)); showFares(); }).catch(() => showFares())
+  .then(() => document.fonts?.ready).then(() => { if (linked && scrollY > 0) linked.scrollIntoView({ behavior: 'instant' }); }); // the page grew while loading
 load('data/photos.json').then(d => { state.photos = d.photos || []; showPhotos(); }).catch(() => {});
 
 // ---- 3D view. If it can't start, the still drawing stays. ----
@@ -96,11 +117,11 @@ async function start3D() {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, 1, 0.05, 300);
-  addLights(scene); cam.rotation.order = 'YXZ';
+  const setNight = addLights(scene); cam.rotation.order = 'YXZ';
   const outside = buildOutside(); scene.add(outside.group);
   const coaches = {}, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const look = { yaw: 0, pitch: 0, ty: 0, tp: 0 }, target = new THREE.Vector3();
-  let used = false, seen = true, last = 0, first = true, raf = 0;
+  let used = false, seen = true, last = 0, shown = '', raf = 0;
   const wake = () => { if (!raf && seen && !document.hidden) raf = requestAnimationFrame(frame); };
   const clamp = () => { look.tp = Math.max(-1.1, Math.min(0.9, look.tp)); };
   const turn = (y, p) => { look.ty += y; look.tp += p; clamp(); if (!used) { used = true; hint.hidden = true; } wake(); };
@@ -109,7 +130,8 @@ async function start3D() {
     for (const [k, v] of Object.entries(coaches)) { if (!v.group.parent) scene.add(v.group); v.group.visible = k === state.code; }
     const s = c.spots[state.spot]; target.set(...s.pos);
     look.yaw = Math.atan2(Math.sin(look.yaw), Math.cos(look.yaw)); look.ty = s.yaw; look.tp = s.pitch;
-    if (first || calm) { cam.position.copy(target); look.yaw = look.ty; look.pitch = look.tp; first = false; }
+    if (shown !== state.code || calm) { cam.position.copy(target); look.yaw = look.ty; look.pitch = look.tp; } // a new coach starts at once, a new place glides
+    if (shown !== state.code) { shown = state.code; setNight(!!c.night, outside.group); }
     wake();
   }
   function frame(t) {
