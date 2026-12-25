@@ -69,7 +69,7 @@ npm run build            # src/ → js/
 
 - [bd-railway-data](https://github.com/hussain-ahmed2/bd-railway-data), Hussain Ahmed (MIT)
 - [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), [OpenFreeMap](https://openfreemap.org/), [OpenMapTiles](https://openmaptiles.org/)
-- [MapLibre GL JS](https://maplibre.org/), [Three.js](https://threejs.org/)
+- [MapLibre GL JS](https://maplibre.org/), [Three.js](https://threejs.org/), [Octicons](https://github.com/primer/octicons)
 - [Smart Route BD](https://smartroutebd.com/): রেলওয়ের ই-টিকিটের ভাড়া
 - [Bangladesh Railway](https://railway.gov.bd/), [Prothom Alo](https://www.prothomalo.com/bangladesh/district/almeh2358j), [UnseenBD](https://unseenbd.com/en/train/suborno-express-702)
 - [Seat 61](https://www.seat61.com/Bangladesh.htm), [Railway Tickets BD](https://railwayticketsbd.com/bangladesh-railway-seat-information/)
