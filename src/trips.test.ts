@@ -30,7 +30,9 @@ assert.deepEqual([price('F_BERTH', 403), price('S_CHAIR', 381, true), price('SNI
 const fares = (n: string, a: string, b: string) => { const t = findTrips(trains, at(a), at(b)).find(x => x.train.n === n); assert.ok(t, n); return findFares(t, stations, pairs, routes); };
 assert.equal(fares('702', 'Dhaka', 'Chattogram')?.prices.S_CHAIR, 495); assert.equal(fares('709', 'Dhaka', 'Sylhet')?.prices.S_CHAIR, 410);
 assert.equal(fares('759', 'Dhaka', 'Rajshahi')?.prices.S_CHAIR, 450); // includes the Jamuna bridge charge of March 2025
-assert.ok((trains as Train[]).filter(t => t.type !== 'intercity').every(t => !findFares(trip(t), stations, pairs, routes)));
+assert.equal(fares('785', 'Chattogram', 'Mymensingh')?.prices.F_SEAT, 736); assert.equal(fares('814', 'Dhaka', "Cox's Bazar")?.prices.S_CHAIR, 754);
+assert.deepEqual([fares('709', 'Dhaka', 'Bhairab Bazar Jn')?.prices.S_CHAIR, fares('709', 'Dhaka', 'Srimangal')?.prices.SNIGDHA], [125, 570]);
+const middle = fares('709', 'Bhairab Bazar Jn', 'Srimangal'); assert.ok(middle?.approx && middle.prices.S_CHAIR > 100 && middle.prices.S_CHAIR < 300); assert.ok(!fares('709', 'Dhaka', 'Sylhet')?.approx);
 for (const r of routes) assert.ok(at(r.from) >= 0 && at(r.to) >= 0);
 for (const [k, v] of Object.entries(pairs as FareKm)) { k.split('|').forEach(s => assert.ok((stations as Station[]).some(x => x[0] === s), s)); for (const [km, ns] of v) assert.ok(km > 0 && km < 700 && ns.length, k); }
 

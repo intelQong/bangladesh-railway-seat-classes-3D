@@ -54,13 +54,18 @@ export function price(code: string, km: number, nonstop = false): number {
 }
 
 export type FareKm = Record<string, [km: number, trains: string[]][]>;
-export type Fares = { prices: Record<string, number>; report?: Fare };
-// Prices for this trip in either direction, or undefined when we can't stand behind one. Intercity trains only.
+export type Fares = { prices: Record<string, number>; report?: Fare; approx?: boolean };
+// Prices for this trip in either direction, or undefined when there is none.
 export function findFares({ train, i, j }: Trip, stations: Station[], pairs: FareKm, reports: Fare[]): Fares | undefined {
-  if (train.type !== 'intercity') return undefined;
-  const ends = [i, j].map(k => stations[train.stops[k][0]][0]).sort();
-  const km = pairs[ends.join('|')]?.find(([, trains]) => trains.includes(train.n))?.[0];
-  if (km) return { prices: Object.fromEntries(Object.keys(RATE).map(c => [c, price(c, km, NONSTOP.includes(train.n))])) };
-  const report = reports.find(r => r.from && [r.from, r.to].sort().join('|') === ends.join('|') && (!r.only || r.only.includes(train.n)) && !r.except?.includes(train.n));
-  return report && { prices: report.fares, report };
+  const at = (k: number) => stations[train.stops[k][0]][0], pair = (a: string, b: string) => [a, b].sort().join('|');
+  const charged = (a: number, b: number) => a === b ? 0 : pairs[pair(at(a), at(b))]?.find(([, trains]) => trains.includes(train.n))?.[0];
+  const all = (km: number, approx = false): Fares => ({ prices: Object.fromEntries(Object.keys(RATE).map(c => [c, price(c, km, NONSTOP.includes(train.n))])), approx });
+  const km = charged(i, j); if (km) return all(km);
+  const report = train.type === 'intercity' && reports.find(r => r.from && pair(r.from, r.to) === pair(at(i), at(j)) && (!r.only || r.only.includes(train.n)) && !r.except?.includes(train.n));
+  if (report) return { prices: report.fares, report };
+  // Charged distances add up along a line, so a trip between two middle stops is the difference. Can be a step off.
+  for (const end of [0, train.stops.length - 1]) {
+    const a = charged(end, i), b = charged(end, j); if (a !== undefined && b !== undefined && a !== b) return all(Math.abs(a - b), true);
+  }
+  return undefined;
 }
