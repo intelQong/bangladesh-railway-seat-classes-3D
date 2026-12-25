@@ -104,10 +104,16 @@ state.route = store.get('route');
 setLang(saved === 'bn' || saved === 'en' ? saved : 'bn');
 const load = f => fetch(f).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
 const linked = $$('article').find(x => '#' + x.id === location.hash);
-if (linked) pick(linked.dataset.code); // came from a class link in the train finder
+if (linked) { // came from a class link in the train finder
+  pick(linked.dataset.code);
+  if (performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') { // stay on that class while fonts and drawings load
+    const hold = new ResizeObserver(() => linked.scrollIntoView({ behavior: 'instant' })), stop = () => hold.disconnect();
+    hold.observe(document.body); setTimeout(stop, 3000);
+    for (const e of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(e, stop, { once: true, passive: true });
+  }
+}
 Promise.all([load('data/fares.json'), load('data/fare-km.json').catch(() => ({ pairs: {}, classes: {} }))])
-  .then(([d, km]) => { state.routes = d.routes.map(r => currentFares(r, km)); showFares(); }).catch(() => showFares())
-  .then(() => document.fonts?.ready).then(() => { if (linked && scrollY > 0) linked.scrollIntoView({ behavior: 'instant' }); }); // the page grew while loading
+  .then(([d, km]) => { state.routes = d.routes.map(r => currentFares(r, km)); showFares(); }).catch(() => showFares());
 load('data/photos.json').then(d => { state.photos = d.photos || []; showPhotos(); }).catch(() => {});
 
 // ---- 3D view. If it can't start, the still drawing stays. ----
