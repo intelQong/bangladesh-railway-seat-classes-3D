@@ -14,7 +14,7 @@ Which train goes where, where it stops, which day it is off, what it costs, and 
 
 - Search by tapping the map, typing a name in Bangla or English, or by train number
 - Routes drawn along the real tracks on a 3D map
-- Times, every stop, and the weekly off day, checked on December 25, 2026
+- Times, every stop, and the weekly off day, corrected on December 25, 2026
 - A fare button that opens the official ticket site with your trip filled in
 - Each class explained in plain words, compared and priced
 - A 3D look inside all nine classes (drawn, with estimated sizes)
