@@ -46,14 +46,22 @@ export function price(code, km, nonstop = false) {
     const [times, least, vat, bedding] = RATE[code];
     return up(Math.max(least, up(km * 0.39 * times * (nonstop ? 1.1 : 1), 5)) * (vat ? 1.15 : 1)) + bedding;
 }
-// Prices for this trip in either direction, or undefined when we can't stand behind one. Intercity trains only.
+// Prices for this trip in either direction, or undefined when there is none.
 export function findFares({ train, i, j }, stations, pairs, reports) {
-    if (train.type !== 'intercity')
-        return undefined;
-    const ends = [i, j].map(k => stations[train.stops[k][0]][0]).sort();
-    const km = pairs[ends.join('|')]?.find(([, trains]) => trains.includes(train.n))?.[0];
+    const at = (k) => stations[train.stops[k][0]][0], pair = (a, b) => [a, b].sort().join('|');
+    const charged = (a, b) => a === b ? 0 : pairs[pair(at(a), at(b))]?.find(([, trains]) => trains.includes(train.n))?.[0];
+    const all = (km, approx = false) => ({ prices: Object.fromEntries(Object.keys(RATE).map(c => [c, price(c, km, NONSTOP.includes(train.n))])), approx });
+    const km = charged(i, j);
     if (km)
-        return { prices: Object.fromEntries(Object.keys(RATE).map(c => [c, price(c, km, NONSTOP.includes(train.n))])) };
-    const report = reports.find(r => r.from && [r.from, r.to].sort().join('|') === ends.join('|') && (!r.only || r.only.includes(train.n)) && !r.except?.includes(train.n));
-    return report && { prices: report.fares, report };
+        return all(km);
+    const report = train.type === 'intercity' && reports.find(r => r.from && pair(r.from, r.to) === pair(at(i), at(j)) && (!r.only || r.only.includes(train.n)) && !r.except?.includes(train.n));
+    if (report)
+        return { prices: report.fares, report };
+    // Charged distances add up along a line, so a trip between two middle stops is the difference. Can be a step off.
+    for (const end of [0, train.stops.length - 1]) {
+        const a = charged(end, i), b = charged(end, j);
+        if (a !== undefined && b !== undefined && a !== b)
+            return all(Math.abs(a - b), true);
+    }
+    return undefined;
 }

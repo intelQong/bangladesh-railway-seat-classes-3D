@@ -33,7 +33,7 @@ Which train goes where, where it stops, which day it is off, what it costs, and 
 
 ## Fares
 
-Worked out from the railway's rate: Tk 0.39 per km × the class rate, plus 15% VAT on first class and AC, and Tk 50 bedding for a berth. A fare is shown only if it matched the price in December 2026. That covers 235 station pairs. Other trips say the fare is not confirmed.
+Worked out from the railway's rate: Tk 0.39 per km × the class rate, plus 15% VAT on first class and AC, and Tk 50 bedding for a berth. Prices are matched to the December 2026 e-ticket fares published by Smart Route BD and cover 618 station pairs. Trips between two middle stops show an approximate fare, marked ≈.
 
 ## Run it locally
 
@@ -58,6 +58,7 @@ Found a mistake, or have your own photo of a coach? [Open an issue](https://gith
 - [bd-railway-data](https://github.com/hussain-ahmed2/bd-railway-data), Hussain Ahmed (MIT)
 - [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), [OpenFreeMap](https://openfreemap.org/), [OpenMapTiles](https://openmaptiles.org/)
 - [MapLibre GL JS](https://maplibre.org/), [Three.js](https://threejs.org/)
+- [Smart Route BD](https://smartroutebd.com/): Bangladesh Railway e-ticket fares
 - [Bangladesh Railway](https://railway.gov.bd/), [Prothom Alo](https://www.prothomalo.com/bangladesh/district/almeh2358j), [UnseenBD](https://unseenbd.com/en/train/suborno-express-702)
 - [Seat 61](https://www.seat61.com/Bangladesh.htm), [Railway Tickets BD](https://railwayticketsbd.com/bangladesh-railway-seat-information/)
 

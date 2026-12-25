@@ -57,7 +57,7 @@ function body(t: Trip) {
   for (const c of codes) {
     const row = el('div'), dt = el('dt'), a = el('a', c), n = fares?.prices[c]; a.href = 'classes.html#' + c.toLowerCase().replace('_', '-'); dt.append(a);
     row.append(dt, el('dd', say(...CLASSES[c])));
-    if (n) { const p = el('dd', taka(n), 'price'); if (hasVat(c)) p.append(el('small', hasBedding(c) ? say('with VAT and bedding', 'ভ্যাট ও বেডিংসহ') : say('with VAT', 'ভ্যাটসহ'))); row.append(p); }
+    if (n) { const p = el('dd', (fares!.approx ? '≈ ' : '') + taka(n), 'price'); if (hasVat(c)) p.append(el('small', hasBedding(c) ? say('with VAT and bedding', 'ভ্যাট ও বেডিংসহ') : say('with VAT', 'ভ্যাটসহ'))); row.append(p); }
     dl.append(row);
   }
   if (codes.length) d.append(dl);
@@ -65,7 +65,7 @@ function body(t: Trip) {
   const note = el('p', '', 'soft');
   if (!codes.some(c => fares?.prices[c])) note.textContent = say('We do not have a confirmed current fare for this trip. See it on the official ticket site.', 'এই পথের বর্তমান ভাড়া আমরা নিশ্চিত করতে পারিনি। সরকারি টিকিট সাইটে দেখে নিন।');
   else if (fares!.report) { const a = el('a', fares!.report.sourceName); a.href = fares!.report.sourceUrl; note.append(say('Reported fare, not confirmed yet. Source: ', 'প্রকাশিত ভাড়া, এখনো নিশ্চিত নয়। সূত্র: '), a); }
-  else note.textContent = say('Worked out from the railway\'s own rate and matched with prices in December 2026. One adult, one way. Buying online adds a Tk 20 service charge.', 'রেলওয়ের নির্ধারিত হারে হিসাব করা এবং ডিসেম্বর ২০২৬-এর দামের সঙ্গে মেলানো। একজন প্রাপ্তবয়স্কের এক দিকের ভাড়া। অনলাইনে কিনলে ২০ টাকা সার্ভিস চার্জ যোগ হয়।');
+  else { const a = el('a', 'Smart Route BD'); a.href = 'https://smartroutebd.com/'; note.append(fares!.approx ? say('Approximate: worked out from this train\'s fares to other stops, so it can be a little off. ', 'কাছাকাছি হিসাব: এই ট্রেনের অন্য স্টেশনের ভাড়া থেকে বের করা, তাই সামান্য কমবেশি হতে পারে। ') : '', say('Bangladesh Railway fare, December 2026. One adult, one way. Buying online adds a Tk 20 service charge. Thanks to ', 'বাংলাদেশ রেলওয়ের ভাড়া, ডিসেম্বর ২০২৬। একজন প্রাপ্তবয়স্কের এক দিকের। অনলাইনে কিনলে ২০ টাকা সার্ভিস চার্জ যোগ হয়। কৃতজ্ঞতা: '), a, say('.', '।')); }
   d.append(note);
   const book = el('a', say('Open the official ticket site', 'সরকারি টিকিট সাইট খুলুন'), 'book'); book.href = 'https://eticket.railway.gov.bd/'; book.target = '_blank'; book.rel = 'noopener'; d.append(book);
   const ol = el('ol'); d.append(el('h3', say('Where it stops', 'যেখানে যেখানে থামে')), ol);
@@ -121,6 +121,7 @@ const option = (v: string) => { const o = el('option'); o.value = v; return o; }
 try {
   const [rail, fares, fareKm] = await Promise.all([load('data/rail.json'), load('data/fares.json').catch(() => ({ routes: [] })), load('data/fare-km.json').catch(() => ({ pairs: {} }))]);
   ({ stations, trains } = rail); routes = fares.routes; pairs = fareKm.pairs;
+  for (const t of trains) t.cls = fareKm.classes?.[t.n] ?? t.cls; // classes on sale in December 2026 beat the older timetable list
   $('#stations').append(...stations.map((_, i) => option(label(i)))); $('#trains').append(...trains.map(t => option(trainLabel(t))));
   const q = new URLSearchParams(location.hash.slice(1));
   if (q.get('train')) { mode(true); searchTrain(q.get('train')!); field('train').value = state.trips?.length === 1 ? trainLabel(state.trips[0].train) : q.get('train')!; }

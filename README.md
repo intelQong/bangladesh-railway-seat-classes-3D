@@ -33,7 +33,7 @@
 
 ## ভাড়া
 
-রেলওয়ের হারে হিসাব করা: প্রতি কিলোমিটার ০.৩৯ টাকা × শ্রেণির গুণক, সঙ্গে প্রথম শ্রেণি ও এসিতে ১৫% ভ্যাট এবং বার্থে ৫০ টাকা বেডিং। ডিসেম্বর ২০২৬-এর দামের সঙ্গে মিললেই কেবল ভাড়া দেখানো হয়। এখন ২৩৫ জোড়া স্টেশনের ভাড়া আছে। বাকিগুলোতে লেখা থাকে যে ভাড়া নিশ্চিত নয়।
+রেলওয়ের হারে হিসাব করা: প্রতি কিলোমিটার ০.৩৯ টাকা × শ্রেণির গুণক, সঙ্গে প্রথম শ্রেণি ও এসিতে ১৫% ভ্যাট এবং বার্থে ৫০ টাকা বেডিং। দামগুলো Smart Route BD-তে প্রকাশিত ডিসেম্বর ২০২৬-এর ই-টিকিটের ভাড়ার সঙ্গে মেলানো। এখন ৬১৮ জোড়া স্টেশনের ভাড়া আছে। মাঝপথের স্টেশন থেকে উঠলে কাছাকাছি হিসাব দেখানো হয়, পাশে ≈ চিহ্ন থাকে।
 
 ## নিজের কম্পিউটারে চালানো
 
@@ -56,6 +56,7 @@ npm run build            # src/ → js/
 - [bd-railway-data](https://github.com/hussain-ahmed2/bd-railway-data), Hussain Ahmed (MIT)
 - [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), [OpenFreeMap](https://openfreemap.org/), [OpenMapTiles](https://openmaptiles.org/)
 - [MapLibre GL JS](https://maplibre.org/), [Three.js](https://threejs.org/)
+- [Smart Route BD](https://smartroutebd.com/): রেলওয়ের ই-টিকিটের ভাড়া
 - [Bangladesh Railway](https://railway.gov.bd/), [Prothom Alo](https://www.prothomalo.com/bangladesh/district/almeh2358j), [UnseenBD](https://unseenbd.com/en/train/suborno-express-702)
 - [Seat 61](https://www.seat61.com/Bangladesh.htm), [Railway Tickets BD](https://railwayticketsbd.com/bangladesh-railway-seat-information/)
 

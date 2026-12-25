@@ -89,7 +89,7 @@ function body(t) {
         dt.append(a);
         row.append(dt, el('dd', say(...CLASSES[c])));
         if (n) {
-            const p = el('dd', taka(n), 'price');
+            const p = el('dd', (fares.approx ? '≈ ' : '') + taka(n), 'price');
             if (hasVat(c))
                 p.append(el('small', hasBedding(c) ? say('with VAT and bedding', 'ভ্যাট ও বেডিংসহ') : say('with VAT', 'ভ্যাটসহ')));
             row.append(p);
@@ -108,8 +108,11 @@ function body(t) {
         a.href = fares.report.sourceUrl;
         note.append(say('Reported fare, not confirmed yet. Source: ', 'প্রকাশিত ভাড়া, এখনো নিশ্চিত নয়। সূত্র: '), a);
     }
-    else
-        note.textContent = say('Worked out from the railway\'s own rate and matched with prices in December 2026. One adult, one way. Buying online adds a Tk 20 service charge.', 'রেলওয়ের নির্ধারিত হারে হিসাব করা এবং ডিসেম্বর ২০২৬-এর দামের সঙ্গে মেলানো। একজন প্রাপ্তবয়স্কের এক দিকের ভাড়া। অনলাইনে কিনলে ২০ টাকা সার্ভিস চার্জ যোগ হয়।');
+    else {
+        const a = el('a', 'Smart Route BD');
+        a.href = 'https://smartroutebd.com/';
+        note.append(fares.approx ? say('Approximate: worked out from this train\'s fares to other stops, so it can be a little off. ', 'কাছাকাছি হিসাব: এই ট্রেনের অন্য স্টেশনের ভাড়া থেকে বের করা, তাই সামান্য কমবেশি হতে পারে। ') : '', say('Bangladesh Railway fare, December 2026. One adult, one way. Buying online adds a Tk 20 service charge. Thanks to ', 'বাংলাদেশ রেলওয়ের ভাড়া, ডিসেম্বর ২০২৬। একজন প্রাপ্তবয়স্কের এক দিকের। অনলাইনে কিনলে ২০ টাকা সার্ভিস চার্জ যোগ হয়। কৃতজ্ঞতা: '), a, say('.', '।'));
+    }
     d.append(note);
     const book = el('a', say('Open the official ticket site', 'সরকারি টিকিট সাইট খুলুন'), 'book');
     book.href = 'https://eticket.railway.gov.bd/';
@@ -231,6 +234,8 @@ try {
     ({ stations, trains } = rail);
     routes = fares.routes;
     pairs = fareKm.pairs;
+    for (const t of trains)
+        t.cls = fareKm.classes?.[t.n] ?? t.cls; // classes on sale in December 2026 beat the older timetable list
     $('#stations').append(...stations.map((_, i) => option(label(i))));
     $('#trains').append(...trains.map(t => option(trainLabel(t))));
     const q = new URLSearchParams(location.hash.slice(1));
