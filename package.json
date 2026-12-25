@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "test": "tsc --noEmit && node src/trips.test.ts"
+  },
+  "devDependencies": {
+    "maplibre-gl": "^6.23.1",
+    "typescript": "^7.1.2"
+  }
+}

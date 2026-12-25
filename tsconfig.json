@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "es2022", "module": "es2022", "moduleResolution": "bundler", "lib": ["es2023", "dom", "dom.iterable"],
+    "strict": true, "noUnusedLocals": true, "erasableSyntaxOnly": true, "skipLibCheck": true, "types": [],
+    "allowImportingTsExtensions": true, "rewriteRelativeImportExtensions": true,
+    "rootDir": "src", "outDir": "js"
+  },
+  "include": ["src"], "exclude": ["src/*.test.ts"]
+}
