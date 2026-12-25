@@ -2,40 +2,42 @@
 
 # Bangladesh train finder
 
-Which train goes where, where it stops, which day it is off, what it costs, and what `F_BERTH` or `SHOVAN` on a ticket means.
+Which train goes where, where it stops, which day it is off, what it costs, and what `F_BERTH` or `SHOVAN` on a ticket means. In Bangla and English.
 
-**[Open the website](https://intelqong.github.io/bangladesh-railway-seat-classes-3D/)** · [Ticket class guide](https://intelqong.github.io/bangladesh-railway-seat-classes-3D/classes.html)
+**[Find a train](https://intelqong.github.io/bangladesh-railway-seat-classes-3D/)** · **[See the ticket classes](https://intelqong.github.io/bangladesh-railway-seat-classes-3D/classes.html)**
 
-![The route from Dhaka to Khulna on the map](img/finder.jpg)
+<p>
+<img src="img/fares-en.png" width="49%" alt="Parabat Express from Dhaka to Sylhet: times, off day, the fare for each class and the fare button">
+<img src="img/stops-en.png" width="49%" alt="Every stop of the Parabat Express with its time">
+</p>
 
 > An independent project. It is not run by Bangladesh Railway and does not sell tickets. Check the [official ticket site](https://eticket.railway.gov.bd/) before you travel.
 
-## Features
+## What it does
 
-- Search by tapping the map, typing a name in Bangla or English, or by train number
-- Routes drawn along the real tracks on a 3D map
-- Times, every stop, and the weekly off day, corrected on December 25, 2026
-- A fare button that opens the official ticket site with your trip filled in
-- Each class explained in plain words, compared and priced
-- A 3D look inside all nine classes (drawn, with estimated sizes)
+- **Search:** tap two stations on the map, type them in Bangla or English, or enter a train's name or number
+- **Map:** the route drawn along the real tracks, in 3D
+- **Timetable:** times, every stop and the weekly off day for 246 trains and 428 stations
+- **Fares:** a price for each class where we have one
+- **Fare button:** opens the official ticket site with your stations, the next running day and a class filled in. You need to be signed in there
+- **Ticket classes:** all nine in plain words, compared, with a 3D look inside
 
 ## Ticket classes
 
-| Code | Name | What you get | AC |
-|---|---|---|---|
-| `SHULOV` | সুলভ | A wooden bench | No |
-| `SHOVAN` | শোভন | A flat bench | No |
-| `S_CHAIR` | শোভন চেয়ার | Your own chair | No |
-| `F_CHAIR` | প্রথম শ্রেণির চেয়ার | A wider chair | No |
-| `F_SEAT` | প্রথম শ্রেণির আসন | A seat in a cabin for 6, by day | No |
-| `F_BERTH` | প্রথম শ্রেণির বার্থ | A bed in the same cabin at night, 4 beds | No |
-| `SNIGDHA` | স্নিগ্ধা | Your own chair | Yes |
-| `AC_S` | এসি সিট | A seat in a cabin, by day | Yes |
-| `AC_B` | এসি বার্থ | A bed in a cabin, at night | Yes |
+The pictures are drawings with estimated sizes. Your coach may look different.
 
-## Fares
+| | | |
+|---|---|---|
+| ![Inside SHULOV](img/shulov.jpg)<br>**`SHULOV`** সুলভ<br>A wooden bench. No AC | ![Inside SHOVAN](img/shovan.jpg)<br>**`SHOVAN`** শোভন<br>A flat bench. No AC | ![Inside S_CHAIR](img/s-chair.jpg)<br>**`S_CHAIR`** শোভন চেয়ার<br>Your own chair. No AC |
+| ![Inside F_CHAIR](img/f-chair.jpg)<br>**`F_CHAIR`** প্রথম শ্রেণির চেয়ার<br>A wider chair. No AC | ![Inside F_SEAT](img/f-seat.jpg)<br>**`F_SEAT`** প্রথম শ্রেণির আসন<br>A seat in a cabin for 6, by day. No AC | ![Inside F_BERTH](img/f-berth.jpg)<br>**`F_BERTH`** প্রথম শ্রেণির বার্থ<br>A bed in the same cabin at night, 4 beds. No AC |
+| ![Inside SNIGDHA](img/snigdha.jpg)<br>**`SNIGDHA`** স্নিগ্ধা<br>Your own chair. **AC** | ![Inside AC_S](img/ac-s.jpg)<br>**`AC_S`** এসি সিট<br>A seat in a cabin, by day. **AC** | ![Inside AC_B](img/ac-b.jpg)<br>**`AC_B`** এসি বার্থ<br>A bed in a cabin, at night. **AC** |
 
-Worked out from the railway's rate: Tk 0.39 per km × the class rate, plus 15% VAT on first class and AC, and Tk 50 bedding for a berth. Prices are matched to the December 2026 e-ticket fares published by Smart Route BD and cover 618 station pairs. Trips between two middle stops show an approximate fare, marked ≈.
+## How far you can trust the data
+
+- **Trains:** corrected on December 25, 2026. Timetables change, and a time we are not sure of says "time unclear". Four suspended trains, 825 to 828, say "Not running for now".
+- **Fares:** worked out from the railway's rate, Tk 0.39 per km × the class rate, plus 15% VAT on first class and AC, and Tk 50 bedding for a berth. They are matched to the December 2026 e-ticket fares published by Smart Route BD, for 618 station pairs.
+- **≈ before a price:** an approximate fare for a trip between two middle stops.
+- **No price:** we have no confirmed fare, as for the newest trains. Use the fare button.
 
 ## Run it locally
 
@@ -49,11 +51,18 @@ npm test
 npm run build            # src/ → js/
 ```
 
-`data/rail.json` and `data/tracks.json` are made by `tools/build_data.py`. The fare rule is in `src/trips.ts`.
+| Where | What |
+|---|---|
+| `index.html`, `src/map.ts` | The finder and its map |
+| `src/trips.ts` | Search, fares and the ticket site link |
+| `classes.html`, `app.js`, `coach.js` | The class guide and its 3D coaches |
+| `data/` | Trains, tracks and fares |
+
+`tools/build_data.py` made the first version of `data/rail.json` and `data/tracks.json`. Running it again undoes the corrections of December 25, 2026.
 
 ## Contributing
 
-Found a mistake, or have your own photo of a coach? [Open an issue](https://github.com/intelQong/bangladesh-railway-seat-classes-3D/issues).
+Found a wrong time or fare, or have your own photo of a coach? [Open an issue](https://github.com/intelQong/bangladesh-railway-seat-classes-3D/issues).
 
 ## Credits
 
