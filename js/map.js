@@ -15,7 +15,7 @@ var __rewriteRelativeImportExtension = (this && this.__rewriteRelativeImportExte
     }
     return path;
 };
-import { findStation, findTrain, findTrips, findFare, offDays, trip } from './trips.js';
+import { findStation, findTrain, findTrips, findFares, hasBedding, hasVat, offDays, trip } from './trips.js';
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], field = (id) => $('#' + id);
 const root = document.documentElement;
 const store = { get: (k) => { try {
@@ -39,13 +39,12 @@ const TYPES = { intercity: ['Intercity', 'আন্তঃনগর'], commuter: 
 const CLASSES = {
     SHULOV: ['A plain bench, no AC', 'সাধারণ বেঞ্চ, এসি নেই'], SHOVAN: ['A shared padded bench, no AC', 'গদি দেওয়া বেঞ্চ, এসি নেই'],
     S_CHAIR: ['Your own chair, no AC', 'নিজের চেয়ার, এসি নেই'], F_CHAIR: ['A wider chair, no AC', 'একটু চওড়া চেয়ার, এসি নেই'],
-    F_SEAT: ['A roomier seat, no AC', 'একটু বড় আসন, এসি নেই'], F_BERTH: ['A bed in a cabin, no AC', 'কেবিনে বিছানা, এসি নেই'],
-    FIRST: ['First class, no AC. Our source does not say if it is a seat (F_SEAT) or a bed (F_BERTH)', 'প্রথম শ্রেণি, এসি নেই। এটি আসন (F_SEAT) না বিছানা (F_BERTH), তা আমাদের সূত্রে বলা নেই'],
+    F_SEAT: ['A seat in a 6-person cabin by day, no AC', 'দিনে ৬ জনের কেবিনে আসন, এসি নেই'], F_BERTH: ['A bed in a 4-bed cabin at night, no AC', 'রাতে ৪ বিছানার কেবিনে একটি বিছানা, এসি নেই'],
     SNIGDHA: ['Your own chair, with AC', 'নিজের চেয়ার, এসি আছে'], AC_S: ['A seat in an AC cabin', 'এসি কেবিনে বসার আসন'], AC_B: ['A bed in an AC cabin', 'এসি কেবিনে বিছানা']
 };
 const ORDER = Object.keys(CLASSES);
 const state = { from: -1, to: -1, trips: null, open: null, one: false };
-let stations = [], trains = [], routes = [], map = null;
+let stations = [], trains = [], routes = [], pairs = {}, map = null;
 const name = (i) => stations[i][bn() ? 1 : 0], label = (i) => stations[i][1] + ' · ' + stations[i][0], trainLabel = (t) => `${t.n} ${t.bn} · ${t.en}`;
 function clock(m) {
     const h = Math.floor(m / 60) % 24, mm = String(m % 60).padStart(2, '0'), h12 = h % 12 || 12;
@@ -77,33 +76,40 @@ function card(t) {
     return box;
 }
 function body(t) {
-    const { train, i, j, dep } = t, d = el('div', '', 'body'), fare = findFare(t, stations, routes);
-    d.append(el('h3', say('Classes on this train', 'এই ট্রেনের শ্রেণি')));
-    const codes = ORDER.filter(c => train.cls.includes(c));
-    if (!codes.length)
-        d.append(el('p', say('We could not confirm the classes on this train.', 'এই ট্রেনে কোন কোন শ্রেণি আছে, তা নিশ্চিত করা যায়নি।')));
-    else {
-        const dl = el('dl');
-        for (const c of codes) {
-            const row = el('div'), dt = el('dt'), a = el('a', c === 'FIRST' ? 'F_SEAT / F_BERTH' : c);
-            a.href = 'classes.html#' + (c === 'FIRST' ? 'f-seat' : c.toLowerCase().replace('_', '-'));
-            dt.append(a);
-            row.append(dt, el('dd', say(...CLASSES[c])));
-            if (fare?.fares[c])
-                row.append(el('dd', taka(fare.fares[c]), 'price'));
-            dl.append(row);
+    const { train, i, j, dep } = t, d = el('div', '', 'body'), fares = findFares(t, stations, pairs, routes);
+    d.append(el('h3', say('Classes and fares', 'শ্রেণি ও ভাড়া')));
+    // The source writes "First" for both kinds, so both are shown. With no list at all, every class with a price is.
+    const listed = train.cls.flatMap(c => c === 'FIRST' ? ['F_SEAT', 'F_BERTH'] : [c]), codes = ORDER.filter(c => listed.length ? listed.includes(c) : fares?.prices[c]);
+    if (!listed.length)
+        d.append(el('p', codes.length ? say('We could not confirm which classes this train has. These are the fares for each class on this trip.', 'এই ট্রেনে কোন কোন শ্রেণি আছে, তা নিশ্চিত করা যায়নি। এই পথে প্রতিটি শ্রেণির ভাড়া নিচে দেওয়া হলো।') : say('We could not confirm the classes on this train.', 'এই ট্রেনে কোন কোন শ্রেণি আছে, তা নিশ্চিত করা যায়নি।')));
+    const dl = el('dl');
+    for (const c of codes) {
+        const row = el('div'), dt = el('dt'), a = el('a', c), n = fares?.prices[c];
+        a.href = 'classes.html#' + c.toLowerCase().replace('_', '-');
+        dt.append(a);
+        row.append(dt, el('dd', say(...CLASSES[c])));
+        if (n) {
+            const p = el('dd', taka(n), 'price');
+            if (hasVat(c))
+                p.append(el('small', hasBedding(c) ? say('with VAT and bedding', 'ভ্যাট ও বেডিংসহ') : say('with VAT', 'ভ্যাটসহ')));
+            row.append(p);
         }
-        d.append(dl, el('p', say('The list may be missing a class.', 'তালিকায় কোনো শ্রেণি বাদ থাকতে পারে।'), 'soft'));
+        dl.append(row);
     }
-    const note = el('p', '', 'soft'), priced = codes.some(c => fare?.fares[c]);
-    if (fare && priced) {
-        note.append(fare.confirmed ? say('Fare checked on the official ticket site for ', 'সরকারি টিকিট সাইটে দেখা ভাড়া: ') : say('Reported fare, not confirmed yet, for ', 'প্রকাশিত ভাড়া, এখনো নিশ্চিত নয়: '), say(fare.en, fare.bn) + say('. ', '। '), say('Source: ', 'সূত্র: '));
-        const a = el('a', fare.sourceName);
-        a.href = fare.sourceUrl;
-        note.append(a);
+    if (codes.length)
+        d.append(dl);
+    if (train.cls.includes('FIRST'))
+        d.append(el('p', say('Our source says only "first class" for this train, which is F_SEAT by day and F_BERTH at night.', 'আমাদের সূত্রে শুধু “প্রথম শ্রেণি” লেখা আছে, যা দিনে F_SEAT আর রাতে F_BERTH।'), 'soft'));
+    const note = el('p', '', 'soft');
+    if (!codes.some(c => fares?.prices[c]))
+        note.textContent = say('We do not have a confirmed current fare for this trip. See it on the official ticket site.', 'এই পথের বর্তমান ভাড়া আমরা নিশ্চিত করতে পারিনি। সরকারি টিকিট সাইটে দেখে নিন।');
+    else if (fares.report) {
+        const a = el('a', fares.report.sourceName);
+        a.href = fares.report.sourceUrl;
+        note.append(say('Reported fare, not confirmed yet. Source: ', 'প্রকাশিত ভাড়া, এখনো নিশ্চিত নয়। সূত্র: '), a);
     }
     else
-        note.textContent = say('Fare not confirmed yet. See it on the official ticket site.', 'ভাড়া এখনো নিশ্চিত নয়। সরকারি টিকিট সাইটে দেখে নিন।');
+        note.textContent = say('Worked out from the railway\'s own rate and matched with prices in December 2026. One adult, one way. Buying online adds a Tk 20 service charge.', 'রেলওয়ের নির্ধারিত হারে হিসাব করা এবং ডিসেম্বর ২০২৬-এর দামের সঙ্গে মেলানো। একজন প্রাপ্তবয়স্কের এক দিকের ভাড়া। অনলাইনে কিনলে ২০ টাকা সার্ভিস চার্জ যোগ হয়।');
     d.append(note);
     const book = el('a', say('Open the official ticket site', 'সরকারি টিকিট সাইট খুলুন'), 'book');
     book.href = 'https://eticket.railway.gov.bd/';
@@ -121,6 +127,7 @@ function body(t) {
 }
 function show() {
     const h = $('#summary'), t = state.trips;
+    $('#quick').hidden = !!t;
     if (!t) {
         h.textContent = say('Tap two stations on the map, or type them.', 'মানচিত্রে দুটি স্টেশনে চাপ দিন, অথবা নাম লিখুন।');
         $('#list').replaceChildren();
@@ -153,6 +160,7 @@ function save() {
 function search() { state.one = false; state.open = null; field('train').value = ''; state.trips = state.from >= 0 && state.to >= 0 && state.from !== state.to ? findTrips(trains, state.from, state.to) : null; show(); save(); }
 function searchTrain(text) { state.one = true; state.open = null; state.from = state.to = -1; field('from').value = field('to').value = ''; state.trips = findTrain(text, trains).map(t => trip(t)); show(); save(); }
 function pick(i) {
+    mode(false); // a tap on the map: first From, then To, then start again
     if (state.from >= 0 && state.to < 0 && i !== state.from) {
         state.to = i;
         field('to').value = label(i);
@@ -183,10 +191,18 @@ function readEnds(strict) {
     }
     return ok;
 }
-$('#form').onsubmit = e => { e.preventDefault(); if (field('train').value.trim())
-    searchTrain(field('train').value);
-else if (readEnds(true))
-    search(); };
+$('#form').onsubmit = e => { e.preventDefault(); if (!$('#bytrain').hidden) {
+    if (field('train').value.trim()) {
+        searchTrain(field('train').value);
+        goTo();
+    }
+    else
+        field('train').focus();
+}
+else if (readEnds(true)) {
+    search();
+    goTo();
+} };
 for (const k of ['from', 'to'])
     field(k).oninput = e => { const box = e.target; box.setCustomValidity(''); field('train').value = ''; if (box.value.includes(' · ')) {
         readEnds(false);
@@ -198,6 +214,11 @@ $('#train').oninput = () => { for (const k of ['from', 'to'])
     searchTrain(field('train').value); };
 $('#swap').onclick = () => { const a = field('from').value; field('from').value = field('to').value; field('to').value = a; readEnds(false); if (state.from >= 0 && state.to >= 0)
     search(); };
+const goTo = () => { if (matchMedia('(max-width: 860px)').matches)
+    $('.results').scrollIntoView({ block: 'start' }); };
+$$('[data-trip]').forEach(b => b.onclick = () => { const [a, z] = b.dataset.trip.split('|'); state.from = findStation(a, stations); state.to = findStation(z, stations); field('from').value = label(state.from); field('to').value = label(state.to); search(); });
+function mode(one) { $('#byplace').hidden = one; $('#bytrain').hidden = !one; $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.mode === 'train') === one))); }
+$$('[data-mode]').forEach(b => b.onclick = () => { mode(b.dataset.mode === 'train'); field(b.dataset.mode === 'train' ? 'train' : 'from').focus(); });
 // ---- Language and start ----
 function setLang(l) { root.dataset.lang = root.lang = l; store.set('lang', l); $$('[data-set-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setLang === l))); if (stations.length)
     show(); map?.names(); }
@@ -206,13 +227,15 @@ const saved = store.get('lang');
 setLang(saved === 'bn' || saved === 'en' ? saved : 'bn');
 const option = (v) => { const o = el('option'); o.value = v; return o; };
 try {
-    const [rail, fares] = await Promise.all([load('data/rail.json'), load('data/fares.json').catch(() => ({ routes: [] }))]);
+    const [rail, fares, fareKm] = await Promise.all([load('data/rail.json'), load('data/fares.json').catch(() => ({ routes: [] })), load('data/fare-km.json').catch(() => ({ pairs: {} }))]);
     ({ stations, trains } = rail);
     routes = fares.routes;
+    pairs = fareKm.pairs;
     $('#stations').append(...stations.map((_, i) => option(label(i))));
     $('#trains').append(...trains.map(t => option(trainLabel(t))));
     const q = new URLSearchParams(location.hash.slice(1));
     if (q.get('train')) {
+        mode(true);
         searchTrain(q.get('train'));
         field('train').value = state.trips?.length === 1 ? trainLabel(state.trips[0].train) : q.get('train');
     }

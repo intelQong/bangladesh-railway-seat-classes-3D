@@ -18,7 +18,7 @@
 </head>
 <body class="finder">
 <header class="top">
-  <p><span class="en" lang="en">Unofficial guide. Not Bangladesh Railway.</span><span class="bn" lang="bn">এটি বেসরকারি গাইড, বাংলাদেশ রেলওয়ের নয়।</span></p>
+  <nav aria-label="Pages"><a href="./" aria-current="page"><span class="en" lang="en">Find a train</span><span class="bn" lang="bn">ট্রেন খুঁজুন</span></a><a href="classes.html"><span class="en" lang="en">Ticket classes</span><span class="bn" lang="bn">টিকিটের শ্রেণি</span></a></nav>
   <div class="langs" role="group" aria-label="Language">
     <button type="button" data-set-lang="bn" aria-pressed="true" lang="bn">বাংলা</button>
     <button type="button" data-set-lang="en" aria-pressed="false" lang="en">English</button>
@@ -27,12 +27,16 @@
 <main class="find">
   <form id="form" autocomplete="off">
     <h1><span class="en" lang="en">Find your train</span><span class="bn" lang="bn">আপনার ট্রেন খুঁজুন</span></h1>
-    <div class="ends">
+    <div class="modes" role="group" aria-label="Search by">
+      <button type="button" data-mode="place" aria-pressed="true"><span class="en" lang="en">By station</span><span class="bn" lang="bn">স্টেশন দিয়ে</span></button>
+      <button type="button" data-mode="train" aria-pressed="false"><span class="en" lang="en">By train</span><span class="bn" lang="bn">ট্রেনের নামে</span></button>
+    </div>
+    <div class="ends" id="byplace">
       <label><span class="en" lang="en">From</span><span class="bn" lang="bn">কোথা থেকে</span><input id="from" list="stations" enterkeyhint="next"></label>
       <button type="button" id="swap" aria-label="Swap From and To"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15M4 15l4 4 4-4M16 20V5M12 9l4-4 4 4"/></svg></button>
       <label><span class="en" lang="en">To</span><span class="bn" lang="bn">কোথায় যাবেন</span><input id="to" list="stations" enterkeyhint="search"></label>
     </div>
-    <label><span class="en" lang="en">Or one train, by name or number</span><span class="bn" lang="bn">অথবা ট্রেনের নাম বা নম্বর</span><input id="train" list="trains" enterkeyhint="search"></label>
+    <label id="bytrain" hidden><span class="en" lang="en">Train name or number</span><span class="bn" lang="bn">ট্রেনের নাম বা নম্বর</span><input id="train" list="trains" enterkeyhint="search"></label>
     <button class="go"><span class="en" lang="en">Show trains</span><span class="bn" lang="bn">ট্রেন দেখুন</span></button>
     <datalist id="stations"></datalist><datalist id="trains"></datalist>
   </form>
@@ -42,14 +46,22 @@
     <button type="button" id="tilt" hidden aria-pressed="true">3D</button>
   </div>
   <section class="results" aria-labelledby="summary">
-    <h2 id="summary" role="status"></h2>
+    <h2 id="summary" role="status"><span class="en" lang="en">Loading the train list</span><span class="bn" lang="bn">ট্রেনের তালিকা লোড হচ্ছে</span></h2>
+    <div id="quick" hidden>
+      <h3><span class="en" lang="en">Common trips</span><span class="bn" lang="bn">যেসব পথে বেশি যাওয়া হয়</span></h3>
+      <div class="chips"><button type="button" data-trip="Dhaka|Chattogram"><span class="en" lang="en">Dhaka to Chattogram</span><span class="bn" lang="bn">ঢাকা থেকে চট্টগ্রাম</span></button><button type="button" data-trip="Dhaka|Cox's Bazar"><span class="en" lang="en">Dhaka to Cox's Bazar</span><span class="bn" lang="bn">ঢাকা থেকে কক্সবাজার</span></button><button type="button" data-trip="Dhaka|Sylhet"><span class="en" lang="en">Dhaka to Sylhet</span><span class="bn" lang="bn">ঢাকা থেকে সিলেট</span></button><button type="button" data-trip="Dhaka|Rajshahi"><span class="en" lang="en">Dhaka to Rajshahi</span><span class="bn" lang="bn">ঢাকা থেকে রাজশাহী</span></button><button type="button" data-trip="Dhaka|Khulna"><span class="en" lang="en">Dhaka to Khulna</span><span class="bn" lang="bn">ঢাকা থেকে খুলনা</span></button><button type="button" data-trip="Dhaka|Rangpur"><span class="en" lang="en">Dhaka to Rangpur</span><span class="bn" lang="bn">ঢাকা থেকে রংপুর</span></button></div>
+    </div>
     <div id="list"></div>
+    <div class="tips">
+      <p><a href="classes.html#compare"><span class="en" lang="en">See how the ticket classes differ</span><span class="bn" lang="bn">টিকিটের শ্রেণিগুলোর পার্থক্য দেখুন</span></a></p>
+      <h3><span class="en" lang="en">Before you book</span><span class="bn" lang="bn">টিকিট কাটার আগে</span></h3>
+      <ul><li><span class="en" lang="en">Buy only from the official site, the Rail Sheba app or a station counter.</span><span class="bn" lang="bn">শুধু সরকারি টিকিট সাইট, রেল সেবা অ্যাপ বা স্টেশনের কাউন্টার থেকে টিকিট কিনুন।</span></li><li><span class="en" lang="en">Online sales open 10 days before the journey, with up to 4 tickets in one order.</span><span class="bn" lang="bn">অনলাইনে যাত্রার ১০ দিন আগে থেকে টিকিট পাওয়া যায়, একবারে সর্বোচ্চ ৪টি।</span></li><li><span class="en" lang="en">You need an account checked against your NID.</span><span class="bn" lang="bn">এনআইডি দিয়ে যাচাই করা অ্যাকাউন্ট লাগে।</span></li><li><span class="en" lang="en">People aged 65 or over get 25% off, up to twice a week.</span><span class="bn" lang="bn">৬৫ বা তার বেশি বয়সীরা ২৫% ছাড় পান, সপ্তাহে সর্বোচ্চ দুবার।</span></li></ul>
+    </div>
   </section>
 </main>
 <footer>
-  <p><a href="classes.html"><span class="en" lang="en">What every ticket class means, with 3D coaches</span><span class="bn" lang="bn">সব শ্রেণির মানে, থ্রিডি বগিসহ</span></a></p>
-  <p><span class="en" lang="en">This is an independent guide. It does not sell tickets. Times come from a community timetable updated in October 2026 and can be wrong. Check on the official ticket site before you travel.</span><span class="bn" lang="bn">এটি একটি স্বাধীন গাইড, এখানে টিকিট বিক্রি হয় না। সময়গুলো স্বেচ্ছাসেবীদের তৈরি সময়সূচি থেকে নেওয়া, যা অক্টোবর ২০২৬-এ হালনাগাদ হয়েছে। ভুল থাকতে পারে, তাই যাত্রার আগে সরকারি টিকিট সাইটে দেখে নিন।</span></p>
-  <p><span class="en" lang="en">Thanks to</span><span class="bn" lang="bn">কৃতজ্ঞতা</span>: <a href="https://github.com/hussain-ahmed2/bd-railway-data">Hussain Ahmed, bd-railway-data</a> (MIT), <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), <a href="https://openfreemap.org/">OpenFreeMap</a>, <a href="https://maplibre.org/">MapLibre</a>.</p>
+  <p><span class="en" lang="en">An independent hobby project. Not run by Bangladesh Railway, and it does not sell tickets. Times and fares can change, so check the official site before you travel.</span><span class="bn" lang="bn">এটি একটি স্বাধীন শখের প্রকল্প। বাংলাদেশ রেলওয়ে এটি চালায় না এবং এখানে টিকিট বিক্রি হয় না। সময় ও ভাড়া বদলাতে পারে, তাই যাত্রার আগে সরকারি সাইটে দেখে নিন।</span></p>
+  <p><a href="https://github.com/intelQong/bangladesh-railway-seat-classes-3D#readme"><span class="en" lang="en">Sources and credits</span><span class="bn" lang="bn">তথ্যসূত্র ও কৃতজ্ঞতা</span></a></p>
 </footer>
 <noscript><p class="nojs">ট্রেন খুঁজতে জাভাস্ক্রিপ্ট চালু করুন। <a href="classes.html">শ্রেণির গাইড</a> এটি ছাড়াই চলে। Turn on JavaScript to search for trains. <a href="classes.html">The class guide</a> works without it.</p></noscript>
 </body>

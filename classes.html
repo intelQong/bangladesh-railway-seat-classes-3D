@@ -19,14 +19,13 @@
 </head>
 <body>
 <header class="top">
-  <p><span class="en" lang="en">Unofficial guide. Not Bangladesh Railway.</span><span class="bn" lang="bn">এটি বেসরকারি গাইড, বাংলাদেশ রেলওয়ের নয়।</span></p>
+  <nav aria-label="Pages"><a href="./"><span class="en" lang="en">Find a train</span><span class="bn" lang="bn">ট্রেন খুঁজুন</span></a><a href="classes.html" aria-current="page"><span class="en" lang="en">Ticket classes</span><span class="bn" lang="bn">টিকিটের শ্রেণি</span></a></nav>
   <div class="langs" role="group" aria-label="Language">
-    <button type="button" id="lang-bn" data-set-lang="bn" aria-pressed="true" lang="bn">বাংলা</button>
-    <button type="button" id="lang-en" data-set-lang="en" aria-pressed="false" lang="en">English</button>
+    <button type="button" data-set-lang="bn" aria-pressed="true" lang="bn">বাংলা</button>
+    <button type="button" data-set-lang="en" aria-pressed="false" lang="en">English</button>
   </div>
 </header>
 <main>
-  <p class="back"><a href="./"><span class="en" lang="en">Find a train on the map</span><span class="bn" lang="bn">মানচিত্রে ট্রেন খুঁজুন</span></a></p>
   <section class="hero">
     <h1><span class="en" lang="en">What does my train ticket class mean?</span><span class="bn" lang="bn">ট্রেনের টিকিটের শ্রেণির মানে কী?</span></h1>
     <div class="viewer" id="viewer" data-code="SNIGDHA">
@@ -64,6 +63,28 @@
         <p class="note"><span class="en" lang="en">Drawn with estimated sizes and colours. Your coach may look different.</span><span class="bn" lang="bn">আকার ও রং আনুমানিক। আপনার বগি দেখতে অন্য রকম হতে পারে।</span></p>
       </div>
     </div>
+  </section>
+
+  <section class="compare" id="compare">
+    <h2><span class="en" lang="en">How the classes differ</span><span class="bn" lang="bn">কোন শ্রেণির সঙ্গে কোনটির কী পার্থক্য</span></h2>
+    <div class="tablebox" tabindex="0" role="region" aria-label="Class comparison">
+      <table>
+        <thead><tr><th scope="col"><span class="en" lang="en">Class</span><span class="bn" lang="bn">শ্রেণি</span></th><th scope="col"><span class="en" lang="en">You get</span><span class="bn" lang="bn">যা পাবেন</span></th><th scope="col"><span class="en" lang="en">AC</span><span class="bn" lang="bn">এসি</span></th><th scope="col"><span class="en" lang="en">Where</span><span class="bn" lang="bn">কোথায়</span></th><th scope="col"><span class="en" lang="en">Fare for 200 km</span><span class="bn" lang="bn">২০০ কিমির ভাড়া</span></th></tr></thead>
+        <tbody>
+        <tr><th scope="row"><a href="#shulov">SHULOV</a><small lang="bn">সুলভ</small></th><td><span class="en" lang="en">Bench</span><span class="bn" lang="bn">বেঞ্চ</span></td><td><span class="en" lang="en">No</span><span class="bn" lang="bn">নেই</span></td><td><span class="en" lang="en">Open coach</span><span class="bn" lang="bn">খোলা বগি</span></td><td><span class="en" lang="en">Tk 120</span><span class="bn" lang="bn">১২০ টাকা</span></td></tr>
+        <tr><th scope="row"><a href="#shovan">SHOVAN</a><small lang="bn">শোভন</small></th><td><span class="en" lang="en">Bench</span><span class="bn" lang="bn">বেঞ্চ</span></td><td><span class="en" lang="en">No</span><span class="bn" lang="bn">নেই</span></td><td><span class="en" lang="en">Open coach</span><span class="bn" lang="bn">খোলা বগি</span></td><td><span class="en" lang="en">Tk 195</span><span class="bn" lang="bn">১৯৫ টাকা</span></td></tr>
+        <tr><th scope="row"><a href="#s-chair">S_CHAIR</a><small lang="bn">শোভন চেয়ার</small></th><td><span class="en" lang="en">Own chair</span><span class="bn" lang="bn">নিজের চেয়ার</span></td><td><span class="en" lang="en">No</span><span class="bn" lang="bn">নেই</span></td><td><span class="en" lang="en">Open coach</span><span class="bn" lang="bn">খোলা বগি</span></td><td><span class="en" lang="en">Tk 235</span><span class="bn" lang="bn">২৩৫ টাকা</span></td></tr>
+        <tr><th scope="row"><a href="#f-chair">F_CHAIR</a><small lang="bn">প্রথম শ্রেণির চেয়ার</small></th><td><span class="en" lang="en">Own chair</span><span class="bn" lang="bn">নিজের চেয়ার</span></td><td><span class="en" lang="en">No</span><span class="bn" lang="bn">নেই</span></td><td><span class="en" lang="en">Open coach</span><span class="bn" lang="bn">খোলা বগি</span></td><td><span class="en" lang="en">Tk 363</span><span class="bn" lang="bn">৩৬৩ টাকা</span></td></tr>
+        <tr><th scope="row"><a href="#f-seat">F_SEAT</a><small lang="bn">প্রথম শ্রেণির আসন</small></th><td><span class="en" lang="en">Seat</span><span class="bn" lang="bn">আসন</span></td><td><span class="en" lang="en">No</span><span class="bn" lang="bn">নেই</span></td><td><span class="en" lang="en">Cabin, 6 people</span><span class="bn" lang="bn">কেবিন, ৬ জন</span></td><td><span class="en" lang="en">Tk 363</span><span class="bn" lang="bn">৩৬৩ টাকা</span></td></tr>
+        <tr><th scope="row"><a href="#snigdha">SNIGDHA</a><small lang="bn">স্নিগ্ধা</small></th><td><span class="en" lang="en">Own chair</span><span class="bn" lang="bn">নিজের চেয়ার</span></td><td><span class="en" lang="en">Yes</span><span class="bn" lang="bn">আছে</span></td><td><span class="en" lang="en">Open coach</span><span class="bn" lang="bn">খোলা বগি</span></td><td><span class="en" lang="en">Tk 449</span><span class="bn" lang="bn">৪৪৯ টাকা</span></td></tr>
+        <tr><th scope="row"><a href="#ac-s">AC_S</a><small lang="bn">এসি সিট</small></th><td><span class="en" lang="en">Seat</span><span class="bn" lang="bn">আসন</span></td><td><span class="en" lang="en">Yes</span><span class="bn" lang="bn">আছে</span></td><td><span class="en" lang="en">Cabin</span><span class="bn" lang="bn">কেবিন</span></td><td><span class="en" lang="en">Tk 541</span><span class="bn" lang="bn">৫৪১ টাকা</span></td></tr>
+        <tr><th scope="row"><a href="#f-berth">F_BERTH</a><small lang="bn">প্রথম শ্রেণির বার্থ</small></th><td><span class="en" lang="en">Bed</span><span class="bn" lang="bn">বিছানা</span></td><td><span class="en" lang="en">No</span><span class="bn" lang="bn">নেই</span></td><td><span class="en" lang="en">Cabin, 4 beds</span><span class="bn" lang="bn">কেবিন, ৪ বিছানা</span></td><td><span class="en" lang="en">Tk 591</span><span class="bn" lang="bn">৫৯১ টাকা</span></td></tr>
+        <tr><th scope="row"><a href="#ac-b">AC_B</a><small lang="bn">এসি বার্থ</small></th><td><span class="en" lang="en">Bed</span><span class="bn" lang="bn">বিছানা</span></td><td><span class="en" lang="en">Yes</span><span class="bn" lang="bn">আছে</span></td><td><span class="en" lang="en">Cabin</span><span class="bn" lang="bn">কেবিন</span></td><td><span class="en" lang="en">Tk 861</span><span class="bn" lang="bn">৮৬১ টাকা</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note2"><span class="en" lang="en">Example fares at the railway&#39;s current rate, VAT and bedding included. Bridge charges can add to a real trip.</span><span class="bn" lang="bn">রেলওয়ের বর্তমান হারে উদাহরণ, ভ্যাট ও বেডিংসহ। আসল যাত্রায় সেতুর মাশুল যোগ হতে পারে।</span></p>
+    <dl class="versus"><div><dt><span class="en" lang="en">SHOVAN or S_CHAIR?</span><span class="bn" lang="bn">SHOVAN না S_CHAIR?</span></dt><dd><span class="en" lang="en">SHOVAN is a bench you share. S_CHAIR is a chair of your own.</span><span class="bn" lang="bn">SHOVAN হলো ভাগাভাগির বেঞ্চ। S_CHAIR হলো আপনার নিজের চেয়ার।</span></dd></div><div><dt><span class="en" lang="en">S_CHAIR or SNIGDHA?</span><span class="bn" lang="bn">S_CHAIR না SNIGDHA?</span></dt><dd><span class="en" lang="en">Both are your own chair. SNIGDHA has AC.</span><span class="bn" lang="bn">দুটিই নিজের চেয়ার। SNIGDHA-তে এসি আছে।</span></dd></div><div><dt><span class="en" lang="en">SNIGDHA or AC_S?</span><span class="bn" lang="bn">SNIGDHA না AC_S?</span></dt><dd><span class="en" lang="en">Both have AC. SNIGDHA is a chair in an open coach. AC_S is a seat in a cabin with a door.</span><span class="bn" lang="bn">দুটিতেই এসি আছে। SNIGDHA খোলা বগির চেয়ার। AC_S দরজাসহ কেবিনের আসন।</span></dd></div><div><dt><span class="en" lang="en">F_SEAT or F_BERTH?</span><span class="bn" lang="bn">F_SEAT না F_BERTH?</span></dt><dd><span class="en" lang="en">The same cabin, no AC. By day 6 people sit in it (F_SEAT). At night it has 4 beds, one each (F_BERTH).</span><span class="bn" lang="bn">একই কেবিন, এসি নেই। দিনে ৬ জন বসেন (F_SEAT)। রাতে ৪টি বিছানা থাকে, প্রত্যেকের একটি (F_BERTH)।</span></dd></div><div><dt><span class="en" lang="en">F_BERTH or AC_B?</span><span class="bn" lang="bn">F_BERTH না AC_B?</span></dt><dd><span class="en" lang="en">Both are beds in a cabin. AC_B has AC.</span><span class="bn" lang="bn">দুটিই কেবিনের বিছানা। AC_B-তে এসি আছে।</span></dd></div></dl>
   </section>
 
   <section class="key">
@@ -132,9 +153,9 @@
         <header><h3><code>F_BERTH</code> <span lang="en">First Class Berth</span> <span lang="bn">প্রথম শ্রেণির বার্থ</span></h3></header>
         <div class="plan" data-plan="cabbed"></div>
         <div class="words">
-          <p class="short"><span class="en" lang="en">A bed inside a cabin, no AC</span><span class="bn" lang="bn">কেবিনের ভেতরে বিছানা, এসি নেই</span></p>
+          <p class="short"><span class="en" lang="en">A bed in a cabin at night, no AC</span><span class="bn" lang="bn">রাতে কেবিনে বিছানা, এসি নেই</span></p>
           <ul class="facts"><li><span class="en" lang="en">Bed</span><span class="bn" lang="bn">বিছানা</span></li><li><span class="en" lang="en">No AC</span><span class="bn" lang="bn">এসি নেই</span></li><li><span class="en" lang="en">Night</span><span class="bn" lang="bn">রাত</span></li></ul>
-          <p class="en" lang="en">A bed in a closed cabin on a night train, without AC. A cabin usually has four beds.</p><p class="bn" lang="bn">রাতের ট্রেনে কেবিনের বিছানা, তবে এসি নেই। একটি কেবিনে সাধারণত চারটি বিছানা থাকে।</p>
+          <p class="en" lang="en">Used on night trains. The cabin has 4 beds and each person gets one. It is the same cabin that is sold as F_SEAT in the day, when 6 people sit in it.</p><p class="bn" lang="bn">রাতের ট্রেনে ব্যবহার হয়। কেবিনে ৪টি বিছানা থাকে, প্রত্যেকে একটি করে পান। দিনে এই একই কেবিন F_SEAT নামে বিক্রি হয়, তখন ৬ জন বসেন।</p>
           <p class="fare" data-fare></p>
           <div class="photo" data-photo></div>
         </div>
@@ -143,9 +164,9 @@
         <header><h3><code>F_SEAT</code> <span lang="en">First Class Seat</span> <span lang="bn">প্রথম শ্রেণির আসন</span></h3></header>
         <div class="plan" data-plan="cabseat"></div>
         <div class="words">
-          <p class="short"><span class="en" lang="en">A roomier seat, no AC</span><span class="bn" lang="bn">একটু বড় আসন, এসি নেই</span></p>
+          <p class="short"><span class="en" lang="en">A seat in a cabin by day, no AC</span><span class="bn" lang="bn">দিনে কেবিনে বসার আসন, এসি নেই</span></p>
           <ul class="facts"><li><span class="en" lang="en">Seat</span><span class="bn" lang="bn">আসন</span></li><li><span class="en" lang="en">No AC</span><span class="bn" lang="bn">এসি নেই</span></li><li><span class="en" lang="en">Day</span><span class="bn" lang="bn">দিন</span></li></ul>
-          <p class="en" lang="en">A first class place to sit, without AC. It is often a seat in a shared cabin, but guides disagree and some trains may use an open coach. A photo from your train would settle it.</p><p class="bn" lang="bn">প্রথম শ্রেণির বসার আসন, এসি নেই। অনেক সময় এটি কেবিনের ভেতরে হয়, তবে সব তথ্যসূত্র একমত নয় এবং কিছু ট্রেনে খোলা বগিও হতে পারে।</p>
+          <p class="en" lang="en">Used on day trains. 6 people sit together in one cabin. It is the same cabin that is sold as F_BERTH at night, when it has 4 beds.</p><p class="bn" lang="bn">দিনের ট্রেনে ব্যবহার হয়। এক কেবিনে ৬ জন একসঙ্গে বসেন। রাতে এই একই কেবিন F_BERTH নামে বিক্রি হয়, তখন এতে ৪টি বিছানা থাকে।</p>
           <p class="fare" data-fare></p>
           <div class="photo" data-photo></div>
         </div>
@@ -196,7 +217,7 @@
 </main>
 <footer>
   <p><span class="en" lang="en">This is an independent guide. It is not run by Bangladesh Railway and does not sell tickets.</span><span class="bn" lang="bn">এটি একটি স্বাধীন গাইড। বাংলাদেশ রেলওয়ে এটি চালায় না এবং এখানে টিকিট বিক্রি হয় না।</span></p>
-  <p><span class="en" lang="en">Class details come from</span><span class="bn" lang="bn">শ্রেণির তথ্যের সূত্র</span>: <a href="https://www.seat61.com/Bangladesh.htm">Seat 61</a>, <a href="https://railwayticketsbd.com/bangladesh-railway-seat-information/">Railway Tickets BD</a>. <span class="en" lang="en">Fares come from</span><span class="bn" lang="bn">ভাড়ার সূত্র</span>: <a href="https://en.prothomalo.com/bangladesh/5nmvkt098y">Prothom Alo</a>, <a href="https://unseenbd.com/en/train/suborno-express-702">UnseenBD</a>.</p>
+  <p><a href="https://github.com/intelQong/bangladesh-railway-seat-classes-3D#readme"><span class="en" lang="en">Sources and credits</span><span class="bn" lang="bn">তথ্যসূত্র ও কৃতজ্ঞতা</span></a></p>
 </footer>
 <noscript><p class="nojs">Turn on JavaScript to see the 3D view and the fares.</p></noscript>
 <script type="module" src="app.js"></script>
