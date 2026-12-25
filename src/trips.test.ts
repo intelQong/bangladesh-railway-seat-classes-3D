@@ -1,10 +1,10 @@
 // Run: node src/trips.test.ts
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import type { Station, Train } from './trips.ts';
-import { findStation, findTrain, findTrips, offDays, findFare, trip } from './trips.ts';
+import type { FareKm, Station, Train } from './trips.ts';
+import { findStation, findTrain, findTrips, offDays, findFares, price, trip } from './trips.ts';
 const read = (f: string) => JSON.parse(readFileSync(new URL(f, import.meta.url)));
-const { stations, trains } = read('../data/rail.json'), { legs } = read('../data/tracks.json'), { routes } = read('../data/fares.json');
+const { stations, trains } = read('../data/rail.json'), { legs } = read('../data/tracks.json'), { routes } = read('../data/fares.json'), { pairs } = read('../data/fare-km.json');
 const at = (s: string) => { const i = findStation(s, stations); assert.ok(i >= 0, 'station not found: ' + s); return i; };
 
 // Names in both scripts, old spellings, nonsense
@@ -23,12 +23,16 @@ assert.deepEqual([bijoy.dep, bijoy.arr], [555, 983]);
 // Off days: Monday for Parabat; boarding after midnight moves it to the next day
 assert.deepEqual(offDays(parabat), [1]); assert.deepEqual(offDays({ train: { off: [6] }, dep: 1500 }), [0]); assert.deepEqual(offDays({ train: { off: [] }, dep: 60 }), []);
 
-// Fares: right entry per train, none for mail trains or other stations
-const fare = (n: string, a: string, b: string) => { const t = findTrips(trains, at(a), at(b)).find(x => x.train.n === n); assert.ok(t, n); return findFare(t, stations, routes)?.fares.S_CHAIR; };
-assert.equal(fare('702', 'Dhaka', 'Chattogram'), 495); assert.equal(fare('709', 'Dhaka', 'Sylhet'), 410);
-assert.equal(findFare(bijoy, stations, routes), undefined);
-assert.ok((trains as Train[]).filter(t => t.type !== 'intercity').every(t => !findFare(trip(t), stations, routes)));
+// Fares: the rule gives the prices Prothom Alo printed for December 20, 2025
+const row = (km: number, nonstop = false) => ['S_CHAIR', 'SNIGDHA', 'AC_S', 'AC_B'].map(c => price(c, km, nonstop));
+assert.deepEqual(row(381), [450, 857, 1030, 1591]); assert.deepEqual(row(350), [410, 788, 943, 1465]); assert.deepEqual(row(464), [545, 1041, 1254, 1925]);
+assert.deepEqual([price('F_BERTH', 403), price('S_CHAIR', 381, true), price('SNIGDHA', 381, true), price('S_CHAIR', 9), price('SHOVAN', 9)], [1137, 495, 943, 50, 45]);
+const fares = (n: string, a: string, b: string) => { const t = findTrips(trains, at(a), at(b)).find(x => x.train.n === n); assert.ok(t, n); return findFares(t, stations, pairs, routes); };
+assert.equal(fares('702', 'Dhaka', 'Chattogram')?.prices.S_CHAIR, 495); assert.equal(fares('709', 'Dhaka', 'Sylhet')?.prices.S_CHAIR, 410);
+assert.equal(fares('759', 'Dhaka', 'Rajshahi')?.prices.S_CHAIR, 450); // includes the Jamuna bridge charge of March 2025
+assert.ok((trains as Train[]).filter(t => t.type !== 'intercity').every(t => !findFares(trip(t), stations, pairs, routes)));
 for (const r of routes) assert.ok(at(r.from) >= 0 && at(r.to) >= 0);
+for (const [k, v] of Object.entries(pairs as FareKm)) { k.split('|').forEach(s => assert.ok((stations as Station[]).some(x => x[0] === s), s)); for (const [km, ns] of v) assert.ok(km > 0 && km < 700 && ns.length, k); }
 
 // Data: times only grow, every leg has a shape inside Bangladesh that starts and ends near its stations
 for (const t of trains) for (let k = 1; k < t.stops.length; k++) {
