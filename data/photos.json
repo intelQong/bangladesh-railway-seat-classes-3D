@@ -1,0 +1,4 @@
+{
+  "about": "One entry per photo. A photo shows only when permission is true and file, credit and permissionNote are filled in. Put the picture in the photos folder. See README.md for an example.",
+  "photos": []
+}

@@ -1,0 +1,11 @@
+{
+  "about": "Edit this file by hand to change fares. Fares are whole taka, one adult, one way. When you have checked a route on the official ticket site, set confirmed to true and put that day in checkedOn (YYYY-MM-DD).",
+  "routes": [
+    { "id": "dhaka-chattogram-stopping", "en": "Dhaka to Chattogram, stopping trains", "bn": "ঢাকা থেকে চট্টগ্রাম, পথে থামা ট্রেন", "confirmed": false, "checkedOn": null, "effective": "2025-12-20", "sourceName": "Prothom Alo", "sourceUrl": "https://en.prothomalo.com/bangladesh/5nmvkt098y", "fares": { "S_CHAIR": 450, "SNIGDHA": 857, "AC_S": 1030, "AC_B": 1591 } },
+    { "id": "dhaka-chattogram-nonstop", "en": "Dhaka to Chattogram, Suborno Express", "bn": "ঢাকা থেকে চট্টগ্রাম, সুবর্ণ এক্সপ্রেস", "confirmed": false, "checkedOn": null, "effective": "2025-12-20", "sourceName": "UnseenBD", "sourceUrl": "https://unseenbd.com/en/train/suborno-express-702", "fares": { "S_CHAIR": 495, "SNIGDHA": 943, "AC_S": 1133 } },
+    { "id": "dhaka-coxs-bazar", "en": "Dhaka to Cox's Bazar", "bn": "ঢাকা থেকে কক্সবাজার", "confirmed": false, "checkedOn": null, "effective": "2025-12-20", "sourceName": "Prothom Alo", "sourceUrl": "https://en.prothomalo.com/bangladesh/5nmvkt098y", "fares": { "SNIGDHA": 1449, "AC_S": 1740, "AC_B": 2656 } },
+    { "id": "dhaka-sylhet", "en": "Dhaka to Sylhet", "bn": "ঢাকা থেকে সিলেট", "confirmed": false, "checkedOn": null, "effective": "2025-12-20", "sourceName": "Prothom Alo", "sourceUrl": "https://en.prothomalo.com/bangladesh/5nmvkt098y", "fares": { "S_CHAIR": 410, "SNIGDHA": 788, "AC_S": 943, "AC_B": 1465 } },
+    { "id": "chattogram-sylhet", "en": "Chattogram to Sylhet", "bn": "চট্টগ্রাম থেকে সিলেট", "confirmed": false, "checkedOn": null, "effective": "2025-12-20", "sourceName": "Prothom Alo", "sourceUrl": "https://en.prothomalo.com/bangladesh/5nmvkt098y", "fares": { "SNIGDHA": 909, "AC_S": 1087, "F_BERTH": 1137, "AC_B": 1678 } },
+    { "id": "chattogram-jamalpur", "en": "Chattogram to Jamalpur", "bn": "চট্টগ্রাম থেকে জামালপুর", "confirmed": false, "checkedOn": null, "effective": "2025-12-20", "sourceName": "Prothom Alo", "sourceUrl": "https://en.prothomalo.com/bangladesh/5nmvkt098y", "fares": { "S_CHAIR": 545, "SNIGDHA": 1041, "AC_S": 1254, "AC_B": 1925 } }
+  ]
+}
