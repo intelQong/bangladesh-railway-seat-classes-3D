@@ -8,7 +8,7 @@ Which train goes where, where it stops, which day it is off, what it costs, and 
 
 ![The route from Dhaka to Khulna on the map](img/finder.jpg)
 
-> An independent hobby project. It is not run by Bangladesh Railway and does not sell tickets. Check the [official ticket site](https://eticket.railway.gov.bd/) before you travel.
+> An independent project. It is not run by Bangladesh Railway and does not sell tickets. Check the [official ticket site](https://eticket.railway.gov.bd/) before you travel.
 
 ## Features
 
