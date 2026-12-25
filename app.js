@@ -50,7 +50,7 @@ function showFares() {
   $('#bars').replaceChildren(...list.map(c => { const d = el('div', '', 'bar'), v = el('span', taka(r.fares[c])); d.dataset.c = c; v.style.width = Math.max(28, r.fares[c] / max * 100) + '%'; d.append(el('b', c), v); return d; }));
   const src = $('#faresource'); src.replaceChildren(document.createTextNode(status + ' ' + say('Source: ', 'সূত্র: ')));
   if (/^https:\/\//.test(r.sourceUrl || '')) { const a = el('a', r.sourceName); a.href = r.sourceUrl; src.append(a); } else src.append(r.sourceName || '');
-  for (const art of $$('article')) { const v = r.fares[art.dataset.code]; $('[data-fare]', art).textContent = v ? name + ': ' + taka(v) : say('Example for 200 km: ', '২০০ কিমির উদাহরণ: ') + taka(price(art.dataset.code, 200)); }
+  for (const art of $$('article')) { const v = r.fares[art.dataset.code]; $('[data-fare]', art).replaceChildren(el('span', (v ? name : say('Example for 200 km', '২০০ কিমির উদাহরণ')) + ':'), ' ', el('span', taka(v || price(art.dataset.code, 200)))); }
 }
 
 // ---- Photos: shown only with permission written down ----

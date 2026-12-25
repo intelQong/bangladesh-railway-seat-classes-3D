@@ -60,7 +60,9 @@ const nextDay = (dep, m) => Math.floor(m / 1440) > Math.floor(dep / 1440) ? say(
 function card(t) {
     const { train, dep, arr, i, j } = t, box = el('details', '', 'trip'), top = el('summary'), off = offDays(t).map(x => say(...DAYS[x])).join(', ');
     box.name = 'trip';
-    top.append(el('b', `${say(train.en, train.bn)} `), el('span', [...train.n].map(d => /\d/.test(d) ? num(+d) : d).join(''), 'no'), el('span', `${clock(dep)} → ${clock(arr)}${nextDay(dep, arr)}`, 'when'), el('span', `${lasts(arr - dep)} · ${between(j - i - 1)} · ${say(...TYPES[train.type])}`, 'soft'));
+    const head = el('span', '', 'head');
+    head.append(el('b', `${say(train.en, train.bn)} `), el('span', [...train.n].map(d => /\d/.test(d) ? num(+d) : d).join(''), 'no'));
+    top.append(head, el('span', `${clock(dep)} → ${clock(arr)}${nextDay(dep, arr)}`, 'when'), el('span', `${lasts(arr - dep)} · ${between(j - i - 1)} · ${say(...TYPES[train.type])}`, 'soft'));
     if (t.unclear)
         top.append(el('span', say('One of these times is unclear in our source', 'এই সময়গুলোর একটি আমাদের সূত্রে স্পষ্ট নয়'), 'off'));
     top.append(train.paused ? el('span', say('Not running for now', 'আপাতত চলছে না'), 'off') : off ? el('span', say(`Off every ${off}`, `প্রতি ${off} বন্ধ`), 'off') : el('span', say('Runs every day', 'প্রতিদিন চলে'), 'soft'));
@@ -71,8 +73,10 @@ function card(t) {
             map?.draw();
         }
         return;
-    } if (box.childElementCount === 1)
-        box.append(body(t)); state.open = t; save(); map?.draw(true); });
+    } if (box.childElementCount === 1) {
+        box.append(body(t));
+        fit();
+    } state.open = t; save(); map?.draw(true); });
     return box;
 }
 function body(t) {
@@ -143,17 +147,43 @@ function show() {
     }
     if (state.one)
         h.textContent = t.length ? say('Whole route', 'পুরো পথ') : say('No train found with that name or number.', 'এই নাম বা নম্বরে কোনো ট্রেন পাওয়া যায়নি।');
+    else if (t.length)
+        h.replaceChildren(el('span', say(`${name(state.from)} to ${name(state.to)}:`, `${name(state.from)} থেকে ${name(state.to)}:`), 'fit'), ' ', el('span', say(`${t.length} direct ${t.length === 1 ? 'train' : 'trains'}`, `সরাসরি ${num(t.length)}টি ট্রেন`)));
     else
-        h.textContent = t.length ? say(`${name(state.from)} to ${name(state.to)}: ${t.length} direct ${t.length === 1 ? 'train' : 'trains'}`, `${name(state.from)} থেকে ${name(state.to)}: সরাসরি ${num(t.length)}টি ট্রেন`)
-            : say(`No direct train from ${name(state.from)} to ${name(state.to)} in our list. Try a bigger station nearby.`, `আমাদের তালিকায় ${name(state.from)} থেকে ${name(state.to)} সরাসরি কোনো ট্রেন নেই। কাছের বড় স্টেশন দিয়ে দেখুন।`);
+        h.textContent = say(`No direct train from ${name(state.from)} to ${name(state.to)} in our list. Try a bigger station nearby.`, `আমাদের তালিকায় ${name(state.from)} থেকে ${name(state.to)} সরাসরি কোনো ট্রেন নেই। কাছের বড় স্টেশন দিয়ে দেখুন।`);
     const keep = state.open, cards = t.map(card);
     state.open = null;
     $('#list').replaceChildren(...cards);
     const k = t.findIndex(x => keep ? x.train === keep.train : t.length === 1);
     if (k >= 0)
         cards[k].open = true;
+    fit();
     map?.draw(true);
 }
+// Names and times stay on one line. One that is too long for the screen gets smaller letters, and only a very long one may break.
+function fit() {
+    const h = $('#summary'), route = $$('#summary .fit'), lines = $$('.trip > summary > span, .body li');
+    h.classList.remove('two');
+    for (const e of [h, ...route, ...lines])
+        e.style.fontSize = e.style.whiteSpace = '';
+    if (route.length) {
+        const two = h.clientWidth / h.scrollWidth < 0.72;
+        h.classList.toggle('two', two);
+        lines.push(...(two ? route : [h]));
+    } // a long route puts the number of trains below it
+    const found = lines.map(e => ({ e, k: e.clientWidth / e.scrollWidth, size: parseFloat(getComputedStyle(e).fontSize) })).filter(x => x.k < 1);
+    for (const { e, k, size } of found) {
+        e.style.fontSize = size * Math.max(k * 0.99, 0.7) + 'px';
+        if (k < 0.7)
+            e.style.whiteSpace = 'normal';
+    }
+}
+let wide = 0;
+new ResizeObserver(([x]) => { if (x.contentRect.width !== wide) {
+    wide = x.contentRect.width;
+    fit();
+} }).observe($('.results'));
+document.fonts?.ready.then(fit);
 function save() {
     const q = new URLSearchParams();
     if (state.one)
@@ -221,7 +251,7 @@ $('#train').oninput = () => { for (const k of ['from', 'to'])
     searchTrain(field('train').value); };
 $('#swap').onclick = () => { const a = field('from').value; field('from').value = field('to').value; field('to').value = a; readEnds(false); if (state.from >= 0 && state.to >= 0)
     search(); };
-const goTo = () => { if (matchMedia('(max-width: 860px)').matches)
+const goTo = () => { if (matchMedia('(max-width: 860px), (max-height: 500px)').matches)
     $('.results').scrollIntoView({ block: 'start' }); };
 $$('[data-trip]').forEach(b => b.onclick = () => { const [a, z] = b.dataset.trip.split('|'); state.from = findStation(a, stations); state.to = findStation(z, stations); field('from').value = label(state.from); field('to').value = label(state.to); search(); });
 function mode(one) { $('#byplace').hidden = one; $('#bytrain').hidden = !one; $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.mode === 'train') === one))); }
