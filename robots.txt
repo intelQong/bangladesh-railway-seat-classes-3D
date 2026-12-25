@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://intelqong.github.io/bangladesh-railway-seat-classes-3D/sitemap.xml

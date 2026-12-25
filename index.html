@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bangladesh train seat classes explained: S_CHAIR, SNIGDHA, AC_S, AC_B</title>
+<meta name="description" content="What S_CHAIR, SNIGDHA, AC_S, AC_B, F_SEAT, F_BERTH, SHOVAN and SHULOV mean on a Bangladesh train ticket. Look inside the coach in 3D and compare reported fares. In English and Bangla.">
+<meta name="claude:search" content="An unofficial guide to the seat classes on Bangladesh Railway tickets. People pick a class code, look around the inside of a coach in 3D, and compare reported fares by route. Large blue and red coach view above plain cards, in English and Bangla. Also called a train ticket class guide or seat view.">
+<link rel="canonical" href="https://intelqong.github.io/bangladesh-railway-seat-classes-3D/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bangladesh train seat classes, explained">
+<meta property="og:description" content="What S_CHAIR, SNIGDHA, AC_S, AC_B, F_SEAT, F_BERTH, SHOVAN and SHULOV mean on a Bangladesh train ticket. Look inside the coach in 3D and compare reported fares. In English and Bangla.">
+<meta property="og:url" content="https://intelqong.github.io/bangladesh-railway-seat-classes-3D/">
+<meta property="og:image" content="https://intelqong.github.io/bangladesh-railway-seat-classes-3D/img/snigdha.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700&family=Hind+Siliguri:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <p><span class="en" lang="en">Unofficial guide. Not Bangladesh Railway.</span><span class="bn" lang="bn">এটি বেসরকারি গাইড, বাংলাদেশ রেলওয়ের নয়।</span></p>
+  <div class="langs" role="group" aria-label="Language">
+    <button type="button" id="lang-en" data-set-lang="en" aria-pressed="true" lang="en">English</button>
+    <button type="button" id="lang-bn" data-set-lang="bn" aria-pressed="false" lang="bn">বাংলা</button>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <h1><span class="en" lang="en">What does my train ticket class mean?</span><span class="bn" lang="bn">ট্রেনের টিকিটের শ্রেণির মানে কী?</span></h1>
+    <div class="viewer" id="viewer" data-code="SNIGDHA">
+      <div class="stage" id="stage" tabindex="0" role="application" aria-label="3D view inside the coach. Use the arrow keys to look around.">
+        <img id="still" src="img/snigdha.jpg" width="1200" height="750" alt="Drawing of a Snigdha coach: blue chairs, two on each side of the aisle">
+        <p class="hint" id="hint"><span class="en" lang="en">Loading the 3D view</span><span class="bn" lang="bn">থ্রিডি ভিউ লোড হচ্ছে</span></p>
+        <div class="turn" id="turn" hidden>
+          <button type="button" data-turn="left" aria-label="Look left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" data-turn="up" aria-label="Look up"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+          <button type="button" data-turn="down" aria-label="Look down"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+          <button type="button" data-turn="right" aria-label="Look right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="tabs" role="group" aria-label="Class">
+          <button type="button" data-class="S_CHAIR" aria-pressed="false">S_CHAIR</button>
+          <button type="button" data-class="SNIGDHA" aria-pressed="true">SNIGDHA</button>
+        </div>
+        <div data-for="S_CHAIR" hidden>
+          <h2><span lang="en">Shovon Chair</span> <span lang="bn">শোভন চেয়ার</span></h2>
+          <p><span class="en" lang="en">Your own chair, no AC. Fans overhead and windows that open.</span><span class="bn" lang="bn">নিজের চেয়ার, এসি নেই। মাথার ওপর ফ্যান, জানালা খোলা যায়।</span></p>
+        </div>
+        <div data-for="SNIGDHA">
+          <h2><span lang="en">Snigdha</span> <span lang="bn">স্নিগ্ধা</span></h2>
+          <p><span class="en" lang="en">Your own chair that leans back, with AC. Not a bed.</span><span class="bn" lang="bn">হেলানো যায় এমন নিজের চেয়ার, এসি আছে। বিছানা নয়।</span></p>
+        </div>
+        <p class="big" id="bigfare"></p>
+        <label for="route"><span class="en" lang="en">Fare for</span><span class="bn" lang="bn">যে পথের ভাড়া</span></label>
+        <select id="route"></select>
+        <div class="spots" role="group" aria-label="Where to look from">
+          <button type="button" data-spot="aisle" aria-pressed="true"><span class="en" lang="en">Aisle</span><span class="bn" lang="bn">মাঝের পথ</span></button>
+          <button type="button" data-spot="window" aria-pressed="false"><span class="en" lang="en">Window seat</span><span class="bn" lang="bn">জানালার আসন</span></button>
+          <button type="button" data-spot="inner" aria-pressed="false"><span class="en" lang="en">Aisle seat</span><span class="bn" lang="bn">পথের পাশের আসন</span></button>
+        </div>
+        <p class="note"><span class="en" lang="en">Drawn with estimated sizes and colours. Your coach may look different.</span><span class="bn" lang="bn">আকার ও রং আনুমানিক। আপনার বগি দেখতে অন্য রকম হতে পারে।</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="key">
+    <h2><span class="en" lang="en">How to read the code</span><span class="bn" lang="bn">কোড পড়ার সহজ উপায়</span></h2>
+    <dl>
+      <div><dt>AC_</dt><dd><span class="en" lang="en">Air-conditioned</span><span class="bn" lang="bn">এসি আছে</span></dd></div>
+      <div><dt>F_</dt><dd><span class="en" lang="en">First class, no AC</span><span class="bn" lang="bn">প্রথম শ্রেণি, এসি নেই</span></dd></div>
+      <div><dt>_B, BERTH</dt><dd><span class="en" lang="en">A bed</span><span class="bn" lang="bn">বিছানা</span></dd></div>
+      <div><dt>_S, SEAT</dt><dd><span class="en" lang="en">A place to sit</span><span class="bn" lang="bn">বসার আসন</span></dd></div>
+      <div><dt>CHAIR</dt><dd><span class="en" lang="en">A chair of your own</span><span class="bn" lang="bn">নিজের চেয়ার</span></dd></div>
+      <div><dt>SNIGDHA</dt><dd><span class="en" lang="en">A chair with AC</span><span class="bn" lang="bn">এসিসহ চেয়ার</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="classes">
+    <h2><span class="en" lang="en">Every class, in plain words</span><span class="bn" lang="bn">সহজ ভাষায় সব শ্রেণি</span></h2>
+    <nav class="scroll" aria-label="Classes"><a href="#s-chair">S_CHAIR</a><a href="#snigdha">SNIGDHA</a><a href="#ac-s">AC_S</a><a href="#ac-b">AC_B</a><a href="#f-berth">F_BERTH</a><a href="#f-seat">F_SEAT</a><a href="#f-chair">F_CHAIR</a><a href="#shovan">SHOVAN</a><a href="#shulov">SHULOV</a></nav>
+    <div class="list">
+      <article id="s-chair" data-code="S_CHAIR">
+        <header><h3><code>S_CHAIR</code> <span lang="en">Shovon Chair</span> <span lang="bn">শোভন চেয়ার</span></h3></header>
+        <div class="plan" data-plan="open"></div>
+        <div class="words">
+          <p class="short"><span class="en" lang="en">Your own chair, no AC</span><span class="bn" lang="bn">নিজের চেয়ার, এসি নেই</span></p>
+          <ul class="facts"><li><span class="en" lang="en">Seat</span><span class="bn" lang="bn">আসন</span></li><li><span class="en" lang="en">No AC</span><span class="bn" lang="bn">এসি নেই</span></li><li><span class="en" lang="en">Day or night</span><span class="bn" lang="bn">দিন বা রাত</span></li></ul>
+          <p class="en" lang="en">A numbered chair in an open coach. There is no AC: you get ceiling fans and windows that open. Two chairs on each side of the aisle is usual on the Dhaka, Chattogram and Sylhet lines, and some western trains have three on one side.</p><p class="bn" lang="bn">খোলা বগিতে নম্বর দেওয়া নিজের চেয়ার। এসি নেই, মাথার ওপর ফ্যান আছে এবং জানালা খোলা যায়। ঢাকা, চট্টগ্রাম ও সিলেট লাইনে সাধারণত দুই পাশে দুটি করে চেয়ার থাকে। পশ্চিমাঞ্চলের কিছু ট্রেনে এক পাশে তিনটি থাকে।</p>
+          <p class="fare" data-fare></p>
+          <button type="button" class="look" data-look="S_CHAIR"><span class="en" lang="en">Look inside in 3D</span><span class="bn" lang="bn">ভেতরটা থ্রিডিতে দেখুন</span></button>
+          <div class="photo" data-photo></div>
+        </div>
+      </article>
+      <article id="snigdha" data-code="SNIGDHA">
+        <header><h3><code>SNIGDHA</code> <span lang="en">Snigdha</span> <span lang="bn">স্নিগ্ধা</span></h3></header>
+        <div class="plan" data-plan="open"></div>
+        <div class="words">
+          <p class="short"><span class="en" lang="en">Your own chair, with AC</span><span class="bn" lang="bn">নিজের চেয়ার, এসি আছে</span></p>
+          <ul class="facts"><li><span class="en" lang="en">Seat</span><span class="bn" lang="bn">আসন</span></li><li><span class="en" lang="en">AC</span><span class="bn" lang="bn">এসি</span></li><li><span class="en" lang="en">Day or night</span><span class="bn" lang="bn">দিন বা রাত</span></li></ul>
+          <p class="en" lang="en">A chair that leans back, in an open coach with AC. There are two chairs on each side of the aisle. It is a chair and not a bed, even on a night train.</p><p class="bn" lang="bn">এসি বগিতে হেলানো যায় এমন নিজের চেয়ার। দুই পাশে দুটি করে চেয়ার। রাতের ট্রেনেও এটি চেয়ার, বিছানা নয়।</p>
+          <p class="fare" data-fare></p>
+          <button type="button" class="look" data-look="SNIGDHA"><span class="en" lang="en">Look inside in 3D</span><span class="bn" lang="bn">ভেতরটা থ্রিডিতে দেখুন</span></button>
+          <div class="photo" data-photo></div>
+        </div>
+      </article>
+      <article id="ac-s" data-code="AC_S">
+        <header><h3><code>AC_S</code> <span lang="en">AC Seat</span> <span lang="bn">এসি সিট</span></h3></header>
+        <div class="plan" data-plan="cabseat"></div>
+        <div class="words">
+          <p class="short"><span class="en" lang="en">A seat inside an AC cabin</span><span class="bn" lang="bn">এসি কেবিনের ভেতরে বসার আসন</span></p>
+          <ul class="facts"><li><span class="en" lang="en">Seat</span><span class="bn" lang="bn">আসন</span></li><li><span class="en" lang="en">AC</span><span class="bn" lang="bn">এসি</span></li><li><span class="en" lang="en">Cabin with a door</span><span class="bn" lang="bn">দরজাসহ কেবিন</span></li></ul>
+          <p class="en" lang="en">A place to sit in a closed AC cabin that you share. It is the same kind of cabin as AC Berth, used for sitting: three people in a small cabin, or six in a large one.</p><p class="bn" lang="bn">দরজা বন্ধ করা যায় এমন এসি কেবিনে অন্যদের সঙ্গে বসার আসন। কেবিনটি এসি বার্থের মতোই, তবে বসার জন্য। ছোট কেবিনে তিনজন, বড় কেবিনে ছয়জন বসেন।</p>
+          <p class="fare" data-fare></p>
+          <div class="photo" data-photo></div>
+        </div>
+      </article>
+      <article id="ac-b" data-code="AC_B">
+        <header><h3><code>AC_B</code> <span lang="en">AC Berth</span> <span lang="bn">এসি বার্থ</span></h3></header>
+        <div class="plan" data-plan="cabbed"></div>
+        <div class="words">
+          <p class="short"><span class="en" lang="en">A bed inside an AC cabin</span><span class="bn" lang="bn">এসি কেবিনের ভেতরে বিছানা</span></p>
+          <ul class="facts"><li><span class="en" lang="en">Bed</span><span class="bn" lang="bn">বিছানা</span></li><li><span class="en" lang="en">AC</span><span class="bn" lang="bn">এসি</span></li><li><span class="en" lang="en">Night</span><span class="bn" lang="bn">রাত</span></li></ul>
+          <p class="en" lang="en">A bed in a closed AC cabin on a night train. A cabin has two or four beds, one above the other. If the other beds aren't yours, you share the cabin with other passengers.</p><p class="bn" lang="bn">রাতের ট্রেনে এসি কেবিনের বিছানা। একটি কেবিনে দুটি বা চারটি বিছানা থাকে, একটির ওপর আরেকটি। বাকি বিছানা আপনার না হলে অন্য যাত্রীদের সঙ্গে কেবিন ভাগ করতে হয়।</p>
+          <p class="fare" data-fare></p>
+          <div class="photo" data-photo></div>
+        </div>
+      </article>
+      <article id="f-berth" data-code="F_BERTH">
+        <header><h3><code>F_BERTH</code> <span lang="en">First Class Berth</span> <span lang="bn">প্রথম শ্রেণির বার্থ</span></h3></header>
+        <div class="plan" data-plan="cabbed"></div>
+        <div class="words">
+          <p class="short"><span class="en" lang="en">A bed inside a cabin, no AC</span><span class="bn" lang="bn">কেবিনের ভেতরে বিছানা, এসি নেই</span></p>
+          <ul class="facts"><li><span class="en" lang="en">Bed</span><span class="bn" lang="bn">বিছানা</span></li><li><span class="en" lang="en">No AC</span><span class="bn" lang="bn">এসি নেই</span></li><li><span class="en" lang="en">Night</span><span class="bn" lang="bn">রাত</span></li></ul>
+          <p class="en" lang="en">A bed in a closed cabin on a night train, without AC. A cabin usually has four beds.</p><p class="bn" lang="bn">রাতের ট্রেনে কেবিনের বিছানা, তবে এসি নেই। একটি কেবিনে সাধারণত চারটি বিছানা থাকে।</p>
+          <p class="fare" data-fare></p>
+          <div class="photo" data-photo></div>
+        </div>
+      </article>
+      <article id="f-seat" data-code="F_SEAT">
+        <header><h3><code>F_SEAT</code> <span lang="en">First Class Seat</span> <span lang="bn">প্রথম শ্রেণির আসন</span></h3></header>
+        <div class="plan" data-plan="cabseat"></div>
+        <div class="words">
+          <p class="short"><span class="en" lang="en">A roomier seat, no AC</span><span class="bn" lang="bn">একটু বড় আসন, এসি নেই</span></p>
+          <ul class="facts"><li><span class="en" lang="en">Seat</span><span class="bn" lang="bn">আসন</span></li><li><span class="en" lang="en">No AC</span><span class="bn" lang="bn">এসি নেই</span></li><li><span class="en" lang="en">Day</span><span class="bn" lang="bn">দিন</span></li></ul>
+          <p class="en" lang="en">A first class place to sit, without AC. It is often a seat in a shared cabin, but guides disagree and some trains may use an open coach. A photo from your train would settle it.</p><p class="bn" lang="bn">প্রথম শ্রেণির বসার আসন, এসি নেই। অনেক সময় এটি কেবিনের ভেতরে হয়, তবে সব তথ্যসূত্র একমত নয় এবং কিছু ট্রেনে খোলা বগিও হতে পারে।</p>
+          <p class="fare" data-fare></p>
+          <div class="photo" data-photo></div>
+        </div>
+      </article>
+      <article id="f-chair" data-code="F_CHAIR">
+        <header><h3><code>F_CHAIR</code> <span lang="en">First Class Chair</span> <span lang="bn">প্রথম শ্রেণির চেয়ার</span></h3></header>
+        <div class="plan" data-plan="open"></div>
+        <div class="words">
+          <p class="short"><span class="en" lang="en">A wider chair, no AC</span><span class="bn" lang="bn">একটু চওড়া চেয়ার, এসি নেই</span></p>
+          <ul class="facts"><li><span class="en" lang="en">Seat</span><span class="bn" lang="bn">আসন</span></li><li><span class="en" lang="en">No AC</span><span class="bn" lang="bn">এসি নেই</span></li><li><span class="en" lang="en">Day or night</span><span class="bn" lang="bn">দিন বা রাত</span></li></ul>
+          <p class="en" lang="en">A chair in an open coach, wider and softer than Shovon Chair, without AC. Few trains have it.</p><p class="bn" lang="bn">খোলা বগির চেয়ার, শোভন চেয়ারের চেয়ে একটু চওড়া ও নরম। এসি নেই। অল্প কিছু ট্রেনে পাওয়া যায়।</p>
+          <p class="fare" data-fare></p>
+          <div class="photo" data-photo></div>
+        </div>
+      </article>
+      <article id="shovan" data-code="SHOVAN">
+        <header><h3><code>SHOVAN</code> <span lang="en">Shovan</span> <span lang="bn">শোভন</span></h3></header>
+        <div class="plan" data-plan="bench"></div>
+        <div class="words">
+          <p class="short"><span class="en" lang="en">A shared padded bench, no AC</span><span class="bn" lang="bn">গদি দেওয়া বেঞ্চ, এসি নেই</span></p>
+          <ul class="facts"><li><span class="en" lang="en">Bench</span><span class="bn" lang="bn">বেঞ্চ</span></li><li><span class="en" lang="en">No AC</span><span class="bn" lang="bn">এসি নেই</span></li><li><span class="en" lang="en">Day or night</span><span class="bn" lang="bn">দিন বা রাত</span></li></ul>
+          <p class="en" lang="en">A numbered place on a padded bench, without AC. It is simpler than Shovon Chair, so check for the word “chair” before you pay.</p><p class="bn" lang="bn">গদি দেওয়া বেঞ্চে নম্বর দেওয়া জায়গা, এসি নেই। এটি শোভন চেয়ারের চেয়ে সাধারণ। তাই টিকিট কাটার আগে “চেয়ার” শব্দটি আছে কি না দেখে নিন।</p>
+          <p class="fare" data-fare></p>
+          <div class="photo" data-photo></div>
+        </div>
+      </article>
+      <article id="shulov" data-code="SHULOV">
+        <header><h3><code>SHULOV</code> <span lang="en">Shulov</span> <span lang="bn">সুলভ</span></h3></header>
+        <div class="plan" data-plan="bench"></div>
+        <div class="words">
+          <p class="short"><span class="en" lang="en">A plain bench, no AC</span><span class="bn" lang="bn">সাধারণ বেঞ্চ, এসি নেই</span></p>
+          <ul class="facts"><li><span class="en" lang="en">Bench</span><span class="bn" lang="bn">বেঞ্চ</span></li><li><span class="en" lang="en">No AC</span><span class="bn" lang="bn">এসি নেই</span></li><li><span class="en" lang="en">Mostly local trains</span><span class="bn" lang="bn">বেশির ভাগ লোকাল ট্রেনে</span></li></ul>
+          <p class="en" lang="en">The simplest class: a hard bench, often without a fixed seat. It is mostly on local and short trips and can be crowded.</p><p class="bn" lang="bn">সবচেয়ে সাধারণ শ্রেণি: শক্ত বেঞ্চ, অনেক সময় নির্দিষ্ট আসন থাকে না। বেশির ভাগ লোকাল ও কম দূরত্বের ট্রেনে থাকে এবং ভিড় হতে পারে।</p>
+          <p class="fare" data-fare></p>
+          <div class="photo" data-photo></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="fares" id="fares">
+    <h2><span class="en" lang="en">What each class costs on one route</span><span class="bn" lang="bn">এক পথে কোন শ্রেণির ভাড়া কত</span></h2>
+    <p class="routename" id="routename"></p>
+    <div id="bars"></div>
+    <p class="source" id="faresource"></p>
+    <p><span class="en" lang="en">Fares are for one adult, one way. Online booking can add a fee. Check the price on the official ticket site before you pay.</span><span class="bn" lang="bn">ভাড়া একজন প্রাপ্তবয়স্কের, এক দিকের। অনলাইনে কাটলে বাড়তি ফি লাগতে পারে। টাকা দেওয়ার আগে সরকারি টিকিট সাইটে ভাড়া দেখে নিন।</span> <a href="https://eticket.railway.gov.bd/">eticket.railway.gov.bd</a></p>
+  </section>
+</main>
+<footer>
+  <p><span class="en" lang="en">This is an independent guide. It is not run by Bangladesh Railway and does not sell tickets.</span><span class="bn" lang="bn">এটি একটি স্বাধীন গাইড। বাংলাদেশ রেলওয়ে এটি চালায় না এবং এখানে টিকিট বিক্রি হয় না।</span></p>
+  <p><span class="en" lang="en">Class details come from</span><span class="bn" lang="bn">শ্রেণির তথ্যের সূত্র</span>: <a href="https://www.seat61.com/Bangladesh.htm">Seat 61</a>, <a href="https://railwayticketsbd.com/bangladesh-railway-seat-information/">Railway Tickets BD</a>. <span class="en" lang="en">Fares come from</span><span class="bn" lang="bn">ভাড়ার সূত্র</span>: <a href="https://en.prothomalo.com/bangladesh/5nmvkt098y">Prothom Alo</a>, <a href="https://unseenbd.com/en/train/suborno-express-702">UnseenBD</a>.</p>
+</footer>
+<noscript><p class="nojs">Turn on JavaScript to see the 3D view and the fares.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
