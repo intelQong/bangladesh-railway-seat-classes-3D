@@ -84,7 +84,7 @@ $('#route').onchange = e => { state.route = e.target.value; store.set('route', s
 
 const saved = store.get('lang');
 state.route = store.get('route');
-setLang(saved === 'bn' || saved === 'en' ? saved : (navigator.language || '').startsWith('bn') ? 'bn' : 'en');
+setLang(saved === 'bn' || saved === 'en' ? saved : 'bn');
 const load = f => fetch(f).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
 load('data/fares.json').then(d => { state.routes = d.routes; showFares(); }).catch(() => showFares());
 load('data/photos.json').then(d => { state.photos = d.photos || []; showPhotos(); }).catch(() => {});

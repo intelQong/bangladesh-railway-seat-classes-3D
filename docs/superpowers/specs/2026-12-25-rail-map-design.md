@@ -27,11 +27,16 @@ Booking a train in Bangladesh is hard for many people: they don't know which tra
 | Own map in Three.js | Full control, but streets, labels and zoom would all be ours to build |
 
 ## Shape
-- `index.html` + `map.js`: the finder. The old page moves to `classes.html`.
-- `trips.js`: search rules with no page code, tested by `trips.test.js`.
+- `index.html` + `src/map.ts`: the finder, Bangla first. TypeScript is compiled by `tsc` into `js/`, which is committed so GitHub Pages can serve it. The old page moves to `classes.html`.
+- `src/trips.ts`: search rules with no page code, tested by `src/trips.test.ts`.
 - `data/rail.json`: stations, trains, stops. `data/tracks.json`: track shape for each pair of neighbouring stops.
-- `tools/build_data.py` makes both files and stops if a check fails. The site itself has no build step.
+- `tools/build_data.py` makes both files and stops if a check fails. After editing `src/`, run `npm run build` and `npm test`.
 - Everything is static. The list still works when the map can't start.
+
+## Weight
+- Search, train list and text work before the map starts: under 150 KB compressed, fonts not counted.
+- The map library and `tracks.json` load after that. With data saver or a 2G connection they wait for a tap.
+- No framework, no package install, one library for the map and the existing one for the coaches, never on the same page.
 
 ## Data
 | Data | Source | Licence |
@@ -43,7 +48,7 @@ Booking a train in Bangladesh is hard for many people: they don't know which tra
 Two timetables in the first source disagree. The `extracted` one is used because it matched an independent check (Parabat 709: 06:30, off Monday). That project's fares are out of date and its photos have no clear owner, so neither is used.
 
 ## Rules
-- The off day belongs to the day the train leaves its first station. Someone boarding after midnight is on the previous day's train.
+- No travel date: this is a guide, not a booking site. Each train shows "Runs every day" or its off day in red. The timetable counts off days at the first station, so for someone boarding after midnight the page shows the next day.
 - "First" in the source does not say seat or berth, so the page says so.
 - MapLibre doesn't join Bangla letters correctly, so station names are drawn by the browser instead of by the map.
 
