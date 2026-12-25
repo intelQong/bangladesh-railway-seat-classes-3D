@@ -7,6 +7,7 @@
 **[ট্রেন খুঁজুন](https://intelqong.github.io/bangladesh-railway-seat-classes-3D/)** · **[টিকিটের শ্রেণি দেখুন](https://intelqong.github.io/bangladesh-railway-seat-classes-3D/classes.html)**
 
 <p>
+<img src="img/map.jpg" width="100%" alt="মানচিত্রে ঢাকা থেকে চট্টগ্রামের ট্রেনের পথ">
 <img src="img/fares-bn.png" width="49%" alt="ঢাকা থেকে সিলেটের পারাবত এক্সপ্রেস: সময়, বন্ধের দিন, প্রতিটি শ্রেণির ভাড়া ও ভাড়া দেখার বোতাম">
 <img src="img/stops-bn.png" width="49%" alt="পারাবত এক্সপ্রেস কোথায় কখন থামে">
 </p>

@@ -7,6 +7,7 @@ Which train goes where, where it stops, which day it is off, what it costs, and 
 **[Find a train](https://intelqong.github.io/bangladesh-railway-seat-classes-3D/)** · **[See the ticket classes](https://intelqong.github.io/bangladesh-railway-seat-classes-3D/classes.html)**
 
 <p>
+<img src="img/map.jpg" width="100%" alt="The train route from Dhaka to Chattogram on the map, with Bangla station names">
 <img src="img/fares-en.png" width="49%" alt="Parabat Express from Dhaka to Sylhet: times, off day, the fare for each class and the fare button">
 <img src="img/stops-en.png" width="49%" alt="Every stop of the Parabat Express with its time">
 </p>
