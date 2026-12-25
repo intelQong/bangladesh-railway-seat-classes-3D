@@ -1,5 +1,7 @@
 {
+  "name": "bangladesh-train-finder",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE.md",
   "type": "module",
   "scripts": {
     "build": "tsc",
@@ -8,5 +10,8 @@
   "devDependencies": {
     "maplibre-gl": "^6.23.1",
     "typescript": "^7.1.2"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }
