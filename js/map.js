@@ -37,10 +37,10 @@ const load = (f) => fetch(f).then(r => { if (!r.ok)
 const DAYS = [['Sunday', 'রবিবার'], ['Monday', 'সোমবার'], ['Tuesday', 'মঙ্গলবার'], ['Wednesday', 'বুধবার'], ['Thursday', 'বৃহস্পতিবার'], ['Friday', 'শুক্রবার'], ['Saturday', 'শনিবার']];
 const TYPES = { intercity: ['Intercity', 'আন্তঃনগর'], commuter: ['Commuter', 'কমিউটার'], mail: ['Mail or express', 'মেইল বা এক্সপ্রেস'] };
 const CLASSES = {
-    SHULOV: ['A plain bench, no AC', 'সাধারণ বেঞ্চ, এসি নেই'], SHOVAN: ['A shared padded bench, no AC', 'গদি দেওয়া বেঞ্চ, এসি নেই'],
+    SHULOV: ['A wooden bench seat, no AC', 'কাঠের বেঞ্চের আসন, এসি নেই'], SHOVAN: ['A flat bench seat, no AC', 'সমতল বেঞ্চের আসন, এসি নেই'],
     S_CHAIR: ['Your own chair, no AC', 'নিজের চেয়ার, এসি নেই'], F_CHAIR: ['A wider chair, no AC', 'একটু চওড়া চেয়ার, এসি নেই'],
     F_SEAT: ['A seat in a 6-person cabin by day, no AC', 'দিনে ৬ জনের কেবিনে আসন, এসি নেই'], F_BERTH: ['A bed in a 4-bed cabin at night, no AC', 'রাতে ৪ বিছানার কেবিনে একটি বিছানা, এসি নেই'],
-    SNIGDHA: ['Your own chair, with AC', 'নিজের চেয়ার, এসি আছে'], AC_S: ['A seat in an AC cabin', 'এসি কেবিনে বসার আসন'], AC_B: ['A bed in an AC cabin', 'এসি কেবিনে বিছানা']
+    SNIGDHA: ['Your own chair, with AC', 'নিজের চেয়ার, এসি আছে'], AC_S: ['A seat in an AC cabin by day', 'দিনে এসি কেবিনে বসার আসন'], AC_B: ['A bed in an AC cabin at night', 'রাতে এসি কেবিনে বিছানা']
 };
 const ORDER = Object.keys(CLASSES);
 const state = { from: -1, to: -1, trips: null, open: null, one: false };

@@ -21,15 +21,15 @@ Which train goes where, where it stops, which day it is off, what it costs, and 
 
 | Code | Name | What you get | AC |
 |---|---|---|---|
-| `SHULOV` | সুলভ | A plain bench | No |
-| `SHOVAN` | শোভন | A shared padded bench | No |
+| `SHULOV` | সুলভ | A wooden bench | No |
+| `SHOVAN` | শোভন | A flat bench | No |
 | `S_CHAIR` | শোভন চেয়ার | Your own chair | No |
 | `F_CHAIR` | প্রথম শ্রেণির চেয়ার | A wider chair | No |
 | `F_SEAT` | প্রথম শ্রেণির আসন | A seat in a cabin for 6, by day | No |
 | `F_BERTH` | প্রথম শ্রেণির বার্থ | A bed in the same cabin at night, 4 beds | No |
 | `SNIGDHA` | স্নিগ্ধা | Your own chair | Yes |
-| `AC_S` | এসি সিট | A seat in a cabin | Yes |
-| `AC_B` | এসি বার্থ | A bed in a cabin | Yes |
+| `AC_S` | এসি সিট | A seat in a cabin, by day | Yes |
+| `AC_B` | এসি বার্থ | A bed in a cabin, at night | Yes |
 
 ## Fares
 
