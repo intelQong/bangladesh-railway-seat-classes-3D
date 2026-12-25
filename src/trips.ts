@@ -45,7 +45,7 @@ const RATE: Record<string, [times: number, least: number, vat: boolean, bedding:
   SHULOV: [1.5, 35, false, 0], SHOVAN: [2.5, 45, false, 0], S_CHAIR: [3, 50, false, 0], F_CHAIR: [4, 90, true, 0], F_SEAT: [4, 90, true, 0],
   F_BERTH: [6, 110, true, 50], SNIGDHA: [5, 100, true, 0], AC_S: [6, 110, true, 0], AC_B: [9, 130, true, 50]
 };
-const NONSTOP = ['701', '702', '787', '788', '791', '792'];
+export const NONSTOP = ['701', '702', '787', '788', '791', '792'];
 export const hasVat = (code: string) => !!RATE[code]?.[2], hasBedding = (code: string) => !!RATE[code]?.[3];
 const up = (n: number, step = 1) => Math.ceil(+(n / step).toFixed(6)) * step; // toFixed hides 0.1 + 0.2 noise
 export function price(code: string, km: number, nonstop = false): number {

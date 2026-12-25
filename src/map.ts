@@ -31,7 +31,7 @@ function clock(m: number) {
   const part = h < 4 || h >= 20 ? 'রাত' : h < 6 ? 'ভোর' : h < 12 ? 'সকাল' : h < 15 ? 'দুপুর' : h < 18 ? 'বিকাল' : 'সন্ধ্যা';
   return `${part} ${num(h12)}:${[...mm].map(d => num(+d)).join('')}`;
 }
-const lasts = (m: number) => say(`${Math.floor(m / 60)} h ${m % 60} min`, `${num(Math.floor(m / 60))} ঘণ্টা ${num(m % 60)} মিনিট`);
+const lasts = (m: number) => { const h = Math.floor(m / 60), r = m % 60; return [h ? say(`${h} h`, `${num(h)} ঘণ্টা`) : '', r || !h ? say(`${r} min`, `${num(r)} মিনিট`) : ''].filter(Boolean).join(' '); };
 const between = (n: number) => n ? say(`${n} ${n === 1 ? 'stop' : 'stops'} on the way`, `পথে ${num(n)}টি স্টেশনে থামে`) : say('No stops on the way', 'পথে কোথাও থামে না');
 const nextDay = (dep: number, m: number) => Math.floor(m / 1440) > Math.floor(dep / 1440) ? say(' (next day)', ' (পরের দিন)') : '';
 
@@ -113,7 +113,7 @@ $$('[data-trip]').forEach(b => b.onclick = () => { const [a, z] = b.dataset.trip
 function mode(one: boolean) { $('#byplace').hidden = one; $('#bytrain').hidden = !one; $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.mode === 'train') === one))); }
 $$('[data-mode]').forEach(b => b.onclick = () => { mode(b.dataset.mode === 'train'); field(b.dataset.mode === 'train' ? 'train' : 'from').focus(); });
 // ---- Language and start ----
-function setLang(l: string) { root.dataset.lang = root.lang = l; store.set('lang', l); $$('[data-set-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setLang === l))); if (stations.length) show(); map?.names(); }
+function setLang(l: string) { root.dataset.lang = root.lang = l; store.set('lang', l); $$('[data-set-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setLang === l))); $$('[data-label-bn]').forEach(b => b.setAttribute('aria-label', say(b.dataset.labelEn!, b.dataset.labelBn!))); if (stations.length) show(); map?.names(); }
 $$('[data-set-lang]').forEach(b => b.onclick = () => setLang(b.dataset.setLang!));
 const saved = store.get('lang');
 setLang(saved === 'bn' || saved === 'en' ? saved : 'bn');
@@ -185,5 +185,5 @@ async function startMap() {
     m.on('click', e => { const near = m.queryRenderedFeatures([[e.point.x - 14, e.point.y - 14], [e.point.x + 14, e.point.y + 14]], { layers: ['dots'] }).map(f => f.properties.i as number); const d = (i: number) => { const p = m.project(pos(i)); return Math.hypot(p.x - e.point.x, p.y - e.point.y); }; if (near.length) pick(near.sort((a, b) => d(a) - d(b))[0]); });
     const tilt = $('#tilt'); tilt.hidden = false; tilt.onclick = () => { const on = tilt.getAttribute('aria-pressed') !== 'true'; tilt.setAttribute('aria-pressed', String(on)); m.easeTo({ pitch: on ? 50 : 0, bearing: 0, animate: !calm }); };
     map = { draw, names }; draw(true); hint.textContent = '';
-  } catch (e) { console.error(e); hint.textContent = say('The map is not available here. The search still works.', 'এখানে মানচিত্র চালু হচ্ছে না। খোঁজা ঠিকই যাবে।'); }
+  } catch (e) { console.error(e); $('.find').classList.add('nomap'); hint.textContent = say('The map is not available here. The search still works.', 'এখানে মানচিত্র চালু হচ্ছে না। খোঁজা ঠিকই যাবে।'); }
 }
