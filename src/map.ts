@@ -2,7 +2,7 @@
 import type * as ML from 'maplibre-gl';
 import type { Feature } from 'geojson';
 import type { Fare, FareKm, Station, Stop, Train, Trip } from './trips.ts';
-import { findStation, findTrain, findTrips, findFares, hasBedding, hasVat, offDays, trip } from './trips.ts';
+import { findStation, findTrain, findTrips, findFares, hasBedding, hasVat, offDays, ticketSearch, trip } from './trips.ts';
 type Line = [number, number][];
 type Pair = [en: string, bn: string];
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!, $$ = (s: string) => [...document.querySelectorAll<HTMLElement>(s)], field = (id: string) => $<HTMLInputElement>('#' + id);
@@ -42,7 +42,7 @@ function card(t: Trip) {
   top.append(el('b', `${say(train.en, train.bn)} `), el('span', [...train.n].map(d => /\d/.test(d) ? num(+d) : d).join(''), 'no'),
     el('span', `${clock(dep)} → ${clock(arr)}${nextDay(dep, arr)}`, 'when'), el('span', `${lasts(arr - dep)} · ${between(j - i - 1)} · ${say(...TYPES[train.type])}`, 'soft'));
   if (t.unclear) top.append(el('span', say('One of these times is unclear in our source', 'এই সময়গুলোর একটি আমাদের সূত্রে স্পষ্ট নয়'), 'off'));
-  top.append(off ? el('span', say(`Off every ${off}`, `প্রতি ${off} বন্ধ`), 'off') : el('span', say('Runs every day', 'প্রতিদিন চলে'), 'soft'));
+  top.append(train.paused ? el('span', say('Not running for now', 'আপাতত চলছে না'), 'off') : off ? el('span', say(`Off every ${off}`, `প্রতি ${off} বন্ধ`), 'off') : el('span', say('Runs every day', 'প্রতিদিন চলে'), 'soft'));
   box.append(top);
   box.addEventListener('toggle', () => { if (!box.open) { if (state.open === t) { state.open = null; map?.draw(); } return; } if (box.childElementCount === 1) box.append(body(t)); state.open = t; save(); map?.draw(true); });
   return box;
@@ -67,7 +67,10 @@ function body(t: Trip) {
   else if (fares!.report) { const a = el('a', fares!.report.sourceName); a.href = fares!.report.sourceUrl; note.append(say('Reported fare, not confirmed yet. Source: ', 'প্রকাশিত ভাড়া, এখনো নিশ্চিত নয়। সূত্র: '), a); }
   else { const a = el('a', 'Smart Route BD'); a.href = 'https://smartroutebd.com/'; note.append(fares!.approx ? say('Approximate: worked out from this train\'s fares to other stops, so it can be a little off. ', 'কাছাকাছি হিসাব: এই ট্রেনের অন্য স্টেশনের ভাড়া থেকে বের করা, তাই সামান্য কমবেশি হতে পারে। ') : '', say('Bangladesh Railway fare, December 2026. One adult, one way. Buying online adds a Tk 20 service charge. Thanks to ', 'বাংলাদেশ রেলওয়ের ভাড়া, ডিসেম্বর ২০২৬। একজন প্রাপ্তবয়স্কের এক দিকের। অনলাইনে কিনলে ২০ টাকা সার্ভিস চার্জ যোগ হয়। কৃতজ্ঞতা: '), a, say('.', '।')); }
   d.append(note);
-  const book = el('a', say('Open the official ticket site', 'সরকারি টিকিট সাইট খুলুন'), 'book'); book.href = 'https://eticket.railway.gov.bd/'; book.target = '_blank'; book.rel = 'noopener'; d.append(book);
+  const go = ticketSearch(t, stations), book = el('a', go ? say('Check the fare on the ticket site', 'টিকিট সাইটে ভাড়া দেখুন') : say('Open the official ticket site', 'সরকারি টিকিট সাইট খুলুন'), 'book'); book.href = go?.url ?? 'https://eticket.railway.gov.bd/';
+  if (go) book.append(el('small', `${go.day.toLocaleDateString(say('en-US', 'bn-BD'), { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })} · ${go.code}`));
+  book.target = '_blank'; book.rel = 'noopener'; d.append(book);
+  if (go) d.append(el('p', say('The ticket site needs you to be signed in. If it shows the login page, sign in and press this button again.', 'টিকিট সাইটে আগে লগইন করা থাকতে হয়। লগইনের পাতা এলে লগইন করে এই বোতামে আবার চাপ দিন।'), 'soft'));
   const ol = el('ol'); d.append(el('h3', say('Where it stops', 'যেখানে যেখানে থামে')), ol);
   for (const [s, a, b, unclear] of train.stops.slice(i, j + 1)) { const li = el('li', name(s)); li.append(el('span', unclear ? say('time unclear', 'সময় স্পষ্ট নয়') : clock(s === train.stops[i][0] ? b : a) + nextDay(dep, a), 'soft')); ol.append(li); }
   return d;
@@ -121,7 +124,7 @@ const option = (v: string) => { const o = el('option'); o.value = v; return o; }
 try {
   const [rail, fares, fareKm] = await Promise.all([load('data/rail.json'), load('data/fares.json').catch(() => ({ routes: [] })), load('data/fare-km.json').catch(() => ({ pairs: {} }))]);
   ({ stations, trains } = rail); routes = fares.routes; pairs = fareKm.pairs;
-  for (const t of trains) t.cls = fareKm.classes?.[t.n] ?? t.cls; // classes on sale in December 2026 beat the older timetable list
+  for (const t of trains) { t.online = !!fareKm.classes?.[t.n]; t.cls = fareKm.classes?.[t.n] ?? t.cls; } // classes on sale in December 2026 beat the older timetable list
   $('#stations').append(...stations.map((_, i) => option(label(i)))); $('#trains').append(...trains.map(t => option(trainLabel(t))));
   const q = new URLSearchParams(location.hash.slice(1));
   if (q.get('train')) { mode(true); searchTrain(q.get('train')!); field('train').value = state.trips?.length === 1 ? trainLabel(state.trips[0].train) : q.get('train')!; }

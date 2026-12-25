@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import type { FareKm, Station, Train } from './trips.ts';
-import { findStation, findTrain, findTrips, offDays, findFares, price, trip } from './trips.ts';
+import { findStation, findTrain, findTrips, offDays, findFares, price, ticketSearch, trip } from './trips.ts';
 const read = (f: string) => JSON.parse(readFileSync(new URL(f, import.meta.url)));
-const { stations, trains } = read('../data/rail.json'), { legs } = read('../data/tracks.json'), { routes } = read('../data/fares.json'), { pairs } = read('../data/fare-km.json');
+const { stations, trains } = read('../data/rail.json'), { legs } = read('../data/tracks.json'), { routes } = read('../data/fares.json'), { pairs, classes } = read('../data/fare-km.json');
 const at = (s: string) => { const i = findStation(s, stations); assert.ok(i >= 0, 'station not found: ' + s); return i; };
 
 // Names in both scripts, old spellings, nonsense
@@ -35,6 +35,22 @@ assert.deepEqual([fares('709', 'Dhaka', 'Bhairab Bazar Jn')?.prices.S_CHAIR, far
 const middle = fares('709', 'Bhairab Bazar Jn', 'Srimangal'); assert.ok(middle?.approx && middle.prices.S_CHAIR > 100 && middle.prices.S_CHAIR < 300); assert.ok(!fares('709', 'Dhaka', 'Sylhet')?.approx);
 for (const r of routes) assert.ok(at(r.from) >= 0 && at(r.to) >= 0);
 for (const [k, v] of Object.entries(pairs as FareKm)) { k.split('|').forEach(s => assert.ok((stations as Station[]).some(x => x[0] === s), s)); for (const [km, ns] of v) assert.ok(km > 0 && km < 700 && ns.length, k); }
+
+// Corrections of December 25, 2026
+const run = (n: string, a: string, b: string) => { const t = findTrips(trains, at(a), at(b)).find(x => x.train.n === n); assert.ok(t, `${n} ${a} to ${b}`); return [t.dep, t.arr]; };
+assert.deepEqual(run('721', "Cox's Bazar", 'Dhaka'), [540, 1110]); assert.deepEqual(run('722', 'Dhaka', "Cox's Bazar"), [1230, 1800]);
+assert.deepEqual(run('807', 'Dhaka', 'Pabna'), [925, 1275]); assert.deepEqual(run('810', 'Lalmonirhat', 'Dhaka'), [1270, 1830]); assert.deepEqual(run('1001', 'Narayanganj', 'Dhaka'), [365, 410]);
+assert.equal(fares('721', "Cox's Bazar", 'Dhaka'), undefined); assert.equal(fares('803', 'Natore', 'Panchagarh')?.prices.AC_B, undefined); assert.equal(fares('721', 'Feni Jn', 'Narsingdi')?.prices.S_CHAIR, 250);
+assert.deepEqual([findTrain('787', trains)[0].off, findTrain('788', trains)[0].off], [[3], [4]]);
+assert.ok(!findTrips(trains, at('Khulna'), at('Dhaka')).some(t => t.train.n === '825'), 'a paused train is not offered'); assert.ok(findTrain('825', trains)[0].paused);
+assert.equal(findTrain('T1 তুরাগ', trains)[0].n, 'T1'); assert.equal(findTrain('1', trains)[0].n, '1'); assert.equal(at('SH M Monsur Ali'), at('Sadanandapur'));
+
+// The ticket site link: the user's own format, the next running day, and no link where tickets are not sold there
+const link = (n: string, a: string, b: string, now: string) => { const t = findTrips(trains, at(a), at(b)).find(x => x.train.n === n)!; return ticketSearch({ ...t, train: { ...t.train, online: !!classes[n], cls: classes[n] ?? t.train.cls } }, stations, Date.parse(now))?.url.split('?')[1]; };
+assert.equal(link('702', 'Dhaka', 'Chattogram', '2026-12-25T09:00:00+06:00'), 'fromcity=Dhaka&tocity=Chattogram&doj=25-Dec-2026&class=S_CHAIR');
+assert.equal(link('709', 'Dhaka', 'Sylhet', '2026-12-27T07:00:00+06:00'), 'fromcity=Dhaka&tocity=Sylhet&doj=29-Dec-2026&class=S_CHAIR'); // left at 6:30, and Monday is its off day
+assert.equal(link('814', 'Dhaka Airport', "Cox's Bazar", '2026-12-31T23:59:00+06:00')?.replace(/doj.*/, ''), "fromcity=Biman_Bandar&tocity=Cox's%20Bazar&");
+assert.equal(link('5', 'Dhaka', 'Rajshahi', '2026-12-25T09:00:00+06:00'), undefined);
 
 // Data: times only grow, every leg has a shape inside Bangladesh that starts and ends near its stations
 for (const t of trains) for (let k = 1; k < t.stops.length; k++) {
