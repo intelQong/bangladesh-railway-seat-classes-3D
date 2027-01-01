@@ -2,12 +2,18 @@
 // after midnight of the day the train leaves its FIRST station, so 1500 is 1 am the next day.
 // A 1 at the end means the source gives this stop a time that can't be right.
 const clean = (s) => s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, '');
+// Normalize aliases once per immutable timetable.
+const stationNames = new WeakMap();
 // Text typed in either script -> station number, or -1. An unfinished word counts only if it fits one station.
 export function findStation(text, stations) {
     const q = clean(text);
     if (!q)
         return -1;
-    const names = stations.map(([en, bn, , , also]) => [en, bn, bn + en, ...also].map(clean));
+    let names = stationNames.get(stations);
+    if (!names) {
+        names = stations.map(([en, bn, , , also]) => [en, bn, bn + en, ...also].map(clean));
+        stationNames.set(stations, names);
+    }
     const exact = names.findIndex(n => n.includes(q));
     if (exact >= 0)
         return exact;

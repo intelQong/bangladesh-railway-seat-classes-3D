@@ -9,7 +9,9 @@ const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySele
 const root = document.documentElement;
 const store = { get: (k: string) => { try { return localStorage.getItem('seatguide.' + k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem('seatguide.' + k, v); } catch { /* private mode */ } } };
 const bn = () => root.dataset.lang === 'bn', say = (e: string, b: string) => bn() ? b : e;
-const num = (n: number) => n.toLocaleString(say('en-US', 'bn-BD'), { useGrouping: false }), taka = (n: number) => say('Tk ' + n.toLocaleString('en-US'), n.toLocaleString('bn-BD') + ' টাকা');
+const digits = new Intl.NumberFormat('bn-BD', { useGrouping: false });
+const num = (n: number) => bn() ? digits.format(n) : String(n);
+const taka = (n: number) => say('Tk ' + n.toLocaleString('en-US'), n.toLocaleString('bn-BD') + ' টাকা');
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 const load = (f: string) => fetch(f).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); });
 const DAYS: Pair[] = [['Sunday', 'রবিবার'], ['Monday', 'সোমবার'], ['Tuesday', 'মঙ্গলবার'], ['Wednesday', 'বুধবার'], ['Thursday', 'বৃহস্পতিবার'], ['Friday', 'শুক্রবার'], ['Saturday', 'শনিবার']];
@@ -22,7 +24,7 @@ const CLASSES: Record<string, Pair> = {
 };
 const ORDER = Object.keys(CLASSES);
 const state: { from: number; to: number; trips: Trip[] | null; open: Trip | null; one: boolean } = { from: -1, to: -1, trips: null, open: null, one: false };
-let stations: Station[] = [], trains: Train[] = [], routes: Fare[] = [], pairs: FareKm = {}, map: { draw(fit?: boolean): void; names(): void } | null = null;
+let stations: Station[] = [], trains: Train[] = [], routes: Fare[] = [], pairs: FareKm = {}, map: { draw(fit?: boolean): void } | null = null;
 
 const name = (i: number) => stations[i][bn() ? 1 : 0], label = (i: number) => stations[i][1] + ' · ' + stations[i][0], trainLabel = (t: Train) => `${t.n} ${t.bn} · ${t.en}`;
 function clock(m: number) {
@@ -44,7 +46,17 @@ function card(t: Trip) {
   if (t.unclear) top.append(el('span', say('One of these times is unclear in our source', 'এই সময়গুলোর একটি আমাদের সূত্রে স্পষ্ট নয়'), 'off'));
   top.append(train.paused ? el('span', say('Not running for now', 'আপাতত চলছে না'), 'off') : off ? el('span', say(`Off every ${off}`, `প্রতি ${off} বন্ধ`), 'off') : el('span', say('Runs every day', 'প্রতিদিন চলে'), 'soft'));
   box.append(top);
-  box.addEventListener('toggle', () => { if (!box.open) { if (state.open === t) { state.open = null; map?.draw(); } return; } if (box.childElementCount === 1) { box.append(body(t)); fit(); } state.open = t; save(); map?.draw(true); });
+  box.addEventListener('toggle', () => {
+    if (!box.isConnected) return;
+    if (!box.open) {
+      if (state.open === t) { state.open = null; map?.draw(); }
+      return;
+    }
+    if (box.childElementCount === 1) { box.append(body(t)); fit(); }
+    state.open = t;
+    save();
+    map?.draw(true);
+  });
   return box;
 }
 function body(t: Trip) {
@@ -78,7 +90,14 @@ function body(t: Trip) {
 function show() {
   const h = $('#summary'), t = state.trips;
   $('#quick').hidden = !!t;
-  if (!t) { h.textContent = say('Tap two stations on the map, or type them.', 'মানচিত্রে দুটি স্টেশনে চাপ দিন, অথবা নাম লিখুন।'); $('#list').replaceChildren(); map?.draw(); return; }
+  if (!t) {
+    h.textContent = map
+      ? say('Tap two stations on the map, or type them.', 'মানচিত্রে দুটি স্টেশনে চাপ দিন, অথবা নাম লিখুন।')
+      : say('Enter two stations or choose a common trip.', 'দুটি স্টেশনের নাম লিখুন বা নিচের তালিকা থেকে একটি পথ বেছে নিন।');
+    $('#list').replaceChildren();
+    map?.draw();
+    return;
+  }
   if (state.one) h.textContent = t.length ? say('Whole route', 'পুরো পথ') : say('No train found with that name or number.', 'এই নাম বা নম্বরে কোনো ট্রেন পাওয়া যায়নি।');
   else if (t.length) h.replaceChildren(el('span', say(`${name(state.from)} to ${name(state.to)}:`, `${name(state.from)} থেকে ${name(state.to)}:`), 'fit'), ' ', el('span', say(`${t.length} direct ${t.length === 1 ? 'train' : 'trains'}`, `সরাসরি ${num(t.length)}টি ট্রেন`)));
   else h.textContent = say(`No direct train from ${name(state.from)} to ${name(state.to)} in our list. Try a bigger station nearby.`, `আমাদের তালিকায় ${name(state.from)} থেকে ${name(state.to)} সরাসরি কোনো ট্রেন নেই। কাছের বড় স্টেশন দিয়ে দেখুন।`);
@@ -100,7 +119,10 @@ function save() {
   const q = new URLSearchParams(); if (state.one) q.set('train', state.open?.train.n || field('train').value); else if (state.from >= 0 && state.to >= 0) { q.set('from', stations[state.from][0]); q.set('to', stations[state.to][0]); }
   history.replaceState(null, '', '#' + q);
 }
-function search() { state.one = false; state.open = null; field('train').value = ''; state.trips = state.from >= 0 && state.to >= 0 && state.from !== state.to ? findTrips(trains, state.from, state.to) : null; show(); save(); }
+function search() {
+  field('from').setCustomValidity('');
+  field('to').setCustomValidity('');
+  state.one = false; state.open = null; field('train').value = ''; state.trips = state.from >= 0 && state.to >= 0 && state.from !== state.to ? findTrips(trains, state.from, state.to) : null; show(); save(); }
 function searchTrain(text: string) { state.one = true; state.open = null; state.from = state.to = -1; field('from').value = field('to').value = ''; state.trips = findTrain(text, trains).map(t => trip(t)); show(); save(); }
 function pick(i: number) { mode(false); // a tap on the map: first From, then To, then start again
   if (state.from >= 0 && state.to < 0 && i !== state.from) { state.to = i; field('to').value = label(i); }
@@ -122,11 +144,17 @@ $('#train').oninput = () => { for (const k of ['from', 'to'] as const) field(k).
 $('#swap').onclick = () => { const a = field('from').value; field('from').value = field('to').value; field('to').value = a; readEnds(false); if (state.from >= 0 && state.to >= 0) search(); };
 
 const goTo = () => { if (matchMedia('(max-width: 860px), (max-height: 500px)').matches) $('.results').scrollIntoView({ block: 'start' }); };
-$$('[data-trip]').forEach(b => b.onclick = () => { const [a, z] = b.dataset.trip!.split('|'); state.from = findStation(a, stations); state.to = findStation(z, stations); field('from').value = label(state.from); field('to').value = label(state.to); search(); });
-function mode(one: boolean) { $('#byplace').hidden = one; $('#bytrain').hidden = !one; $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.mode === 'train') === one))); }
+$$('[data-trip]').forEach(b => b.onclick = () => { mode(false); const [a, z] = b.dataset.trip!.split('|'); state.from = findStation(a, stations); state.to = findStation(z, stations); field('from').value = label(state.from); field('to').value = label(state.to); search(); });
+function mode(one: boolean) {
+  field('from').disabled = field('to').disabled = one;
+  field('train').disabled = !one;
+  $('#byplace').hidden = one;
+  $('#bytrain').hidden = !one;
+  $$('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.mode === 'train') === one)));
+}
 $$('[data-mode]').forEach(b => b.onclick = () => { mode(b.dataset.mode === 'train'); field(b.dataset.mode === 'train' ? 'train' : 'from').focus(); });
 // ---- Language and start ----
-function setLang(l: string) { root.dataset.lang = root.lang = l; store.set('lang', l); $$('[data-set-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setLang === l))); $$('[data-label-bn]').forEach(b => b.setAttribute('aria-label', say(b.dataset.labelEn!, b.dataset.labelBn!))); if (stations.length) show(); map?.names(); }
+function setLang(l: string) { root.dataset.lang = root.lang = l; store.set('lang', l); $$('[data-set-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setLang === l))); $$('[data-label-bn]').forEach(b => b.setAttribute('aria-label', say(b.dataset.labelEn!, b.dataset.labelBn!))); if (stations.length) show(); }
 $$('[data-set-lang]').forEach(b => b.onclick = () => setLang(b.dataset.setLang!));
 const saved = store.get('lang');
 setLang(saved === 'bn' || saved === 'en' ? saved : 'bn');
@@ -136,8 +164,9 @@ try {
   ({ stations, trains } = rail); routes = fares.routes; pairs = fareKm.pairs;
   for (const t of trains) { t.online = !!fareKm.classes?.[t.n]; t.cls = fareKm.classes?.[t.n] ?? t.cls; } // classes on sale in December 2026 beat the older timetable list
   $('#stations').append(...stations.map((_, i) => option(label(i)))); $('#trains').append(...trains.map(t => option(trainLabel(t))));
+  $('.go').removeAttribute('disabled');
   const q = new URLSearchParams(location.hash.slice(1));
-  if (q.get('train')) { mode(true); searchTrain(q.get('train')!); field('train').value = state.trips?.length === 1 ? trainLabel(state.trips[0].train) : q.get('train')!; }
+  if (q.get('train')) { mode(true); field('train').value = q.get('train')!; searchTrain(field('train').value); field('train').value = state.trips?.length === 1 ? trainLabel(state.trips[0].train) : q.get('train')!; }
   else { for (const k of ['from', 'to'] as const) { const i = findStation(q.get(k) || '', stations); if (i >= 0) { state[k] = i; field(k).value = label(i); } } search(); }
   const net = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection, slow = net?.saveData || /2g/.test(net?.effectiveType || ''), go = () => { $('#startmap').hidden = true; startMap(); };
   $('#startmap').onclick = go; if (slow) $('#startmap').hidden = false; else (window.requestIdleCallback ?? setTimeout)(go);
@@ -146,6 +175,7 @@ try {
 const LIB = '../vendor/maplibre-gl.mjs';
 // ---- Map. The search above works without it. ----
 async function startMap() {
+  let instance: ML.Map | undefined;
   const hint = $('#maphint'); hint.textContent = say('Loading the map', 'মানচিত্র লোড হচ্ছে');
   try {
     const css = el('link'); css.rel = 'stylesheet'; css.href = 'vendor/maplibre-gl.css'; document.head.append(css);
@@ -157,8 +187,12 @@ async function startMap() {
     const shape = (lines: Line[]): Feature => ({ type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: lines.filter(l => l.length > 1) } });
     const pos = (i: number): [number, number] => [stations[i][3], stations[i][2]], calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const m = new ml.Map({ container: 'map', style, bounds: [[88.4, 21.6], [92.2, 25.9]], pitch: 50, maxPitch: 65, maxBounds: [[84, 18], [97, 29]], cooperativeGestures: matchMedia('(pointer: coarse)').matches, attributionControl: { compact: true }, locale: { 'CooperativeGesturesHandler.MobileHelpText': say('Use two fingers to move the map', 'মানচিত্র সরাতে দুই আঙুল ব্যবহার করুন') } });
+    instance = m;
     m.addControl(new ml.NavigationControl(), 'top-right');
-    await new Promise<void>((ok, no) => { m.once('load', () => ok()); setTimeout(() => no(new Error('map took too long')), 30000); });
+    await new Promise<void>((ok, no) => {
+      const timer = setTimeout(() => no(new Error('map took too long')), 30000);
+      m.once('load', () => { clearTimeout(timer); ok(); });
+    });
     m.addSource('net', { type: 'geojson', data: shape(Object.keys(legs).map(k => line(...k.split('-').map(Number) as [number, number]))) });
     m.addSource('rest', { type: 'geojson', data: shape([]) }); m.addSource('way', { type: 'geojson', data: shape([]) });
     m.addSource('dots', { type: 'geojson', data: { type: 'FeatureCollection', features: stations.map((_, i) => ({ type: 'Feature', id: i, properties: { i }, geometry: { type: 'Point', coordinates: pos(i) } })) } });
@@ -167,11 +201,19 @@ async function startMap() {
     m.addLayer({ id: 'dots', source: 'dots', type: 'circle', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 2.5, 10, 6], 'circle-color': ['case', ['boolean', ['feature-state', 'on'], false], '#b3262e', '#fff'], 'circle-stroke-color': '#163f7d', 'circle-stroke-width': 1.5 } });
     let lit: number[] = [], marks: ML.Marker[] = [];
     const shown = () => state.open ?? state.trips?.[0]; // the opened train, or the first result
+    // Update once after all synchronous fit, pan and zoom events.
+    let pending = false;
+    function scheduleNames() {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => { pending = false; names(); });
+    }
     function names() { // busiest stations first, skipping any label that would cover another
+      const { clientWidth: width, clientHeight: height } = m.getContainer();
       marks.forEach(x => x.remove()); marks = []; const taken: { x: number; y: number; w: number }[] = [], t = shown(), ends = t ? [t.train.stops[t.i][0], t.train.stops[t.j][0]] : [state.from, state.to].filter(i => i >= 0);
       for (const i of new Set([...ends, ...lit, ...stations.keys()])) {
-        if (marks.length >= 30) break; const p = m.project(pos(i)), w = name(i).length * 8 + 24, box = m.getContainer();
-        if (p.x < 0 || p.y < 30 || p.x > box.clientWidth || p.y > box.clientHeight || taken.some(q => Math.abs(q.x - p.x) < (q.w + w) / 2 && Math.abs(q.y - p.y) < 34)) continue;
+        if (marks.length >= 30) break; const p = m.project(pos(i)), w = name(i).length * 8 + 24;
+        if (p.x < w / 2 || p.y < 34 || p.x + w / 2 > width || p.y > height || (p.x + w / 2 > width - 60 && p.y < 225) || taken.some(q => Math.abs(q.x - p.x) < (q.w + w) / 2 && Math.abs(q.y - p.y) < 34)) continue;
         taken.push({ x: p.x, y: p.y, w }); const b = el('button', name(i), 'pin' + (ends.includes(i) ? ' end' : '')); b.type = 'button'; b.tabIndex = -1; b.onclick = e => { e.stopPropagation(); pick(i); };
         marks.push(new ml.Marker({ element: b, anchor: 'bottom', offset: [0, -7] }).setLngLat(pos(i)).addTo(m));
       }
@@ -192,11 +234,20 @@ async function startMap() {
           if (r - l > box.clientWidth - 110 || d - u > box.clientHeight - 90) m.zoomTo(m.getZoom() - 0.2, { animate: false });
         }
       }
-      names();
+      scheduleNames();
     }
-    m.on('moveend', names); m.on('mouseenter', 'dots', () => m.getCanvas().style.cursor = 'pointer'); m.on('mouseleave', 'dots', () => m.getCanvas().style.cursor = '');
+    m.on('moveend', scheduleNames); m.on('mouseenter', 'dots', () => m.getCanvas().style.cursor = 'pointer'); m.on('mouseleave', 'dots', () => m.getCanvas().style.cursor = '');
     m.on('click', e => { const near = m.queryRenderedFeatures([[e.point.x - 14, e.point.y - 14], [e.point.x + 14, e.point.y + 14]], { layers: ['dots'] }).map(f => f.properties.i as number); const d = (i: number) => { const p = m.project(pos(i)); return Math.hypot(p.x - e.point.x, p.y - e.point.y); }; if (near.length) pick(near.sort((a, b) => d(a) - d(b))[0]); });
     const tilt = $('#tilt'); tilt.hidden = false; tilt.onclick = () => { const on = tilt.getAttribute('aria-pressed') !== 'true'; tilt.setAttribute('aria-pressed', String(on)); m.easeTo({ pitch: on ? 50 : 0, bearing: 0, animate: !calm }); };
-    map = { draw, names }; draw(true); hint.textContent = '';
-  } catch (e) { console.error(e); $('.find').classList.add('nomap'); hint.textContent = say('The map is not available here. The search still works.', 'এখানে মানচিত্র চালু হচ্ছে না। খোঁজা ঠিকই যাবে।'); }
+    map = { draw };
+    if (state.trips) draw(true);
+    else show();
+    hint.textContent = '';
+  } catch (e) {
+    map = null;
+    instance?.remove();
+    $('.find').classList.add('nomap');
+    console.error(e);
+    hint.textContent = say('The map is not available here. The search still works.', 'এখানে মানচিত্র চালু হচ্ছে না। খোঁজা ঠিকই যাবে।');
+  }
 }

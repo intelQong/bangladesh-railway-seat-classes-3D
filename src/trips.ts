@@ -10,10 +10,17 @@ export type Fare = { en: string; bn: string; from: string; to: string; only?: st
 
 const clean = (s: string) => s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, '');
 
+// Normalize aliases once per immutable timetable.
+const stationNames = new WeakMap<Station[], string[][]>();
+
 // Text typed in either script -> station number, or -1. An unfinished word counts only if it fits one station.
 export function findStation(text: string, stations: Station[]): number {
   const q = clean(text); if (!q) return -1;
-  const names = stations.map(([en, bn, , , also]) => [en, bn, bn + en, ...also].map(clean));
+  let names = stationNames.get(stations);
+  if (!names) {
+    names = stations.map(([en, bn, , , also]) => [en, bn, bn + en, ...also].map(clean));
+    stationNames.set(stations, names);
+  }
   const exact = names.findIndex(n => n.includes(q)); if (exact >= 0) return exact;
   const part = names.flatMap((n, i) => n.some(x => x.startsWith(q)) ? [i] : []);
   return part.length === 1 ? part[0] : -1;

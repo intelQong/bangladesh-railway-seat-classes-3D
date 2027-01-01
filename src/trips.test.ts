@@ -12,6 +12,12 @@ assert.equal(at('dhaka'), at('ঢাকা')); assert.equal(at('Chattogram'), at
 assert.equal(findStation('zzz', stations), -1); assert.equal(findStation('', stations), -1);
 for (const [i, s] of (stations as Station[]).entries()) assert.equal(findStation(s[1] + ' · ' + s[0], stations), i, 'the suggestion for ' + s[0] + ' must lead back to it');
 
+const sample: Station[] = [['North', '', 0, 0, []], ['North End', '', 0, 0, []]];
+assert.equal(findStation('Nor', sample), -1);
+assert.equal(findStation('North', sample), 0);
+assert.equal(findStation('North E', sample), 1);
+assert.equal(findStation('North', [...sample].reverse()), 1);
+
 // Trains
 assert.equal(findTrain('৭০৯', trains)[0].n, '709'); assert.equal(findTrain('709 পারাবত এক্সপ্রেস · Parabat Express', trains).length, 1);
 const parabat = findTrips(trains, at('Dhaka'), at('Sylhet')).find(t => t.train.n === '709');

@@ -15,12 +15,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Bangladesh train finder","alternateName":"বাংলাদেশের ট্রেন খুঁজুন","url":"https://intelqong.github.io/bangladesh-railway-seat-classes-3D/","inLanguage":["bn","en"],"description":"An independent guide to train times, stops, off days, fares and ticket classes in Bangladesh. Not run by Bangladesh Railway.","creator":{"@type":"Organization","name":"intelQong","url":"https://github.com/intelQong"}}</script>
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700&family=Hind+Siliguri:wght@400;600&display=swap">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="js/map.js"></script>
 </head>
 <body class="finder">
+<a class="skip" href="#main"><span class="en" lang="en">Skip to content</span><span class="bn" lang="bn">মূল অংশে যান</span></a>
 <header class="top">
   <nav aria-label="পাতা" data-label-en="Pages" data-label-bn="পাতা"><a href="./" aria-current="page"><span class="en" lang="en">Find a train</span><span class="bn" lang="bn">ট্রেন খুঁজুন</span></a><a href="classes.html"><span class="en" lang="en">Ticket classes</span><span class="bn" lang="bn">টিকিটের শ্রেণি</span></a></nav>
   <div class="langs" role="group" aria-label="ভাষা" data-label-en="Language" data-label-bn="ভাষা">
@@ -28,20 +30,20 @@
     <button type="button" data-set-lang="en" aria-pressed="false" lang="en">English</button>
   </div>
 </header>
-<main class="find">
-  <form id="form" autocomplete="off">
+<main id="main" tabindex="-1" class="find">
+  <form id="form" novalidate autocomplete="off">
     <h1><span class="en" lang="en">Find a Bangladesh train</span><span class="bn" lang="bn">বাংলাদেশের ট্রেন খুঁজুন</span></h1>
     <div class="modes" role="group" aria-label="যেভাবে খুঁজবেন" data-label-en="Search by" data-label-bn="যেভাবে খুঁজবেন">
       <button type="button" data-mode="place" aria-pressed="true"><span class="en" lang="en">By station</span><span class="bn" lang="bn">স্টেশন দিয়ে</span></button>
       <button type="button" data-mode="train" aria-pressed="false"><span class="en" lang="en">By train</span><span class="bn" lang="bn">ট্রেনের নামে</span></button>
     </div>
     <div class="ends" id="byplace">
-      <label><span class="en" lang="en">From</span><span class="bn" lang="bn">কোথা থেকে</span><input id="from" list="stations" enterkeyhint="next"></label>
+      <label><span class="en" lang="en">From</span><span class="bn" lang="bn">কোথা থেকে</span><input name="from" spellcheck="false" id="from" list="stations" enterkeyhint="next"></label>
       <button type="button" id="swap" aria-label="শুরু ও গন্তব্য অদলবদল করুন" data-label-en="Swap From and To" data-label-bn="শুরু ও গন্তব্য অদলবদল করুন"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15M4 15l4 4 4-4M16 20V5M12 9l4-4 4 4"/></svg></button>
-      <label><span class="en" lang="en">To</span><span class="bn" lang="bn">কোথায় যাবেন</span><input id="to" list="stations" enterkeyhint="search"></label>
+      <label><span class="en" lang="en">To</span><span class="bn" lang="bn">কোথায় যাবেন</span><input name="to" spellcheck="false" id="to" list="stations" enterkeyhint="search"></label>
     </div>
-    <label id="bytrain" hidden><span class="en" lang="en">Train name or number</span><span class="bn" lang="bn">ট্রেনের নাম বা নম্বর</span><input id="train" list="trains" enterkeyhint="search"></label>
-    <button class="go"><span class="en" lang="en">Show trains</span><span class="bn" lang="bn">ট্রেন দেখুন</span></button>
+    <label id="bytrain" hidden><span class="en" lang="en">Train name or number</span><span class="bn" lang="bn">ট্রেনের নাম বা নম্বর</span><input name="train" spellcheck="false" id="train" list="trains" enterkeyhint="search"></label>
+    <button class="go" disabled><span class="en" lang="en">Show trains</span><span class="bn" lang="bn">ট্রেন দেখুন</span></button>
     <datalist id="stations"></datalist><datalist id="trains"></datalist>
   </form>
   <div class="map" id="map">
@@ -50,7 +52,7 @@
     <button type="button" id="tilt" hidden aria-pressed="true">3D</button>
   </div>
   <section class="results" aria-labelledby="summary">
-    <h2 id="summary" role="status"><span class="en" lang="en">Loading the train list</span><span class="bn" lang="bn">ট্রেনের তালিকা লোড হচ্ছে</span></h2>
+    <h2 id="summary" aria-live="polite"><span class="en" lang="en">Loading the train list</span><span class="bn" lang="bn">ট্রেনের তালিকা লোড হচ্ছে</span></h2>
     <div id="quick" hidden>
       <h3><span class="en" lang="en">Common trips</span><span class="bn" lang="bn">যেসব পথে বেশি যাওয়া হয়</span></h3>
       <div class="chips"><button type="button" data-trip="Dhaka|Chattogram"><span class="en" lang="en">Dhaka to Chattogram</span><span class="bn" lang="bn">ঢাকা থেকে চট্টগ্রাম</span></button><button type="button" data-trip="Dhaka|Cox's Bazar"><span class="en" lang="en">Dhaka to Cox's Bazar</span><span class="bn" lang="bn">ঢাকা থেকে কক্সবাজার</span></button><button type="button" data-trip="Dhaka|Sylhet"><span class="en" lang="en">Dhaka to Sylhet</span><span class="bn" lang="bn">ঢাকা থেকে সিলেট</span></button><button type="button" data-trip="Dhaka|Rajshahi"><span class="en" lang="en">Dhaka to Rajshahi</span><span class="bn" lang="bn">ঢাকা থেকে রাজশাহী</span></button><button type="button" data-trip="Dhaka|Khulna"><span class="en" lang="en">Dhaka to Khulna</span><span class="bn" lang="bn">ঢাকা থেকে খুলনা</span></button><button type="button" data-trip="Dhaka|Rangpur"><span class="en" lang="en">Dhaka to Rangpur</span><span class="bn" lang="bn">ঢাকা থেকে রংপুর</span></button></div>

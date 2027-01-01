@@ -14,11 +14,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ট্রেন খুঁজুন","item":"https://intelqong.github.io/bangladesh-railway-seat-classes-3D/"},{"@type":"ListItem","position":2,"name":"টিকিটের শ্রেণি","item":"https://intelqong.github.io/bangladesh-railway-seat-classes-3D/classes.html"}]}</script>
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700&family=Hind+Siliguri:wght@400;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip" href="#main"><span class="en" lang="en">Skip to content</span><span class="bn" lang="bn">মূল অংশে যান</span></a>
 <header class="top">
   <nav aria-label="পাতা" data-label-en="Pages" data-label-bn="পাতা"><a href="./"><span class="en" lang="en">Find a train</span><span class="bn" lang="bn">ট্রেন খুঁজুন</span></a><a href="classes.html" aria-current="page"><span class="en" lang="en">Ticket classes</span><span class="bn" lang="bn">টিকিটের শ্রেণি</span></a></nav>
   <div class="langs" role="group" aria-label="ভাষা" data-label-en="Language" data-label-bn="ভাষা">
@@ -26,18 +28,19 @@
     <button type="button" data-set-lang="en" aria-pressed="false" lang="en">English</button>
   </div>
 </header>
-<main>
+<main id="main" tabindex="-1">
   <section class="hero">
     <h1><span class="en" lang="en">What does my train ticket class mean?</span><span class="bn" lang="bn">ট্রেনের টিকিটের শ্রেণির মানে কী?</span></h1>
     <div class="viewer" id="viewer" data-code="SNIGDHA">
       <div class="stage" id="stage" tabindex="0" role="application" aria-label="বগির ভেতরের থ্রিডি দৃশ্য। তীর চিহ্নের বোতাম দিয়ে চারপাশ দেখুন।" data-label-en="3D view inside the coach. Use the arrow keys to look around." data-label-bn="বগির ভেতরের থ্রিডি দৃশ্য। তীর চিহ্নের বোতাম দিয়ে চারপাশ দেখুন।">
         <img id="still" src="img/snigdha.jpg" width="1200" height="750" alt="Drawing of a Snigdha coach: blue chairs, two on each side of the aisle">
         <p class="hint" id="hint"><span class="en" lang="en">Loading the 3D view</span><span class="bn" lang="bn">থ্রিডি ভিউ লোড হচ্ছে</span></p>
+        <button type="button" id="motion" hidden><span class="en" lang="en">Pause motion</span><span class="bn" lang="bn">গতি থামান</span></button>
         <div class="turn" id="turn" hidden>
-          <button type="button" data-turn="left" aria-label="বাঁয়ে দেখুন" data-label-en="Look left" data-label-bn="বাঁয়ে দেখুন"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <button type="button" data-turn="up" aria-label="ওপরে দেখুন" data-label-en="Look up" data-label-bn="ওপরে দেখুন"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
-          <button type="button" data-turn="down" aria-label="নিচে দেখুন" data-label-en="Look down" data-label-bn="নিচে দেখুন"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
-          <button type="button" data-turn="right" aria-label="ডানে দেখুন" data-label-en="Look right" data-label-bn="ডানে দেখুন"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button type="button" data-turn="left" aria-label="বাঁয়ে দেখুন" data-label-en="Look left" data-label-bn="বাঁয়ে দেখুন"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" data-turn="up" aria-label="ওপরে দেখুন" data-label-en="Look up" data-label-bn="ওপরে দেখুন"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+          <button type="button" data-turn="down" aria-label="নিচে দেখুন" data-label-en="Look down" data-label-bn="নিচে দেখুন"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+          <button type="button" data-turn="right" aria-label="ডানে দেখুন" data-label-en="Look right" data-label-bn="ডানে দেখুন"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
       </div>
       <div class="panel">
@@ -56,9 +59,9 @@
           <h2 id="classname"><span lang="en">Snigdha</span> <span lang="bn">স্নিগ্ধা</span></h2>
           <p id="classshort"><span class="en" lang="en">Your own chair, with AC</span><span class="bn" lang="bn">নিজের চেয়ার, এসি আছে</span></p>
         </div>
-        <p class="big" id="bigfare"></p>
+        <p class="big" id="bigfare" aria-live="polite"></p>
         <label for="route"><span class="en" lang="en">Fare for</span><span class="bn" lang="bn">যে পথের ভাড়া</span></label>
-        <select id="route"></select>
+        <select id="route" name="route"></select>
         <div class="spots" role="group" aria-label="কোথা থেকে দেখবেন" data-label-en="Where to look from" data-label-bn="কোথা থেকে দেখবেন">
           <button type="button" data-spot="aisle" aria-pressed="true"><span class="en" lang="en">Aisle</span><span class="bn" lang="bn">মাঝের পথ</span></button>
           <button type="button" data-spot="window" aria-pressed="false"><span class="en" lang="en">Window seat</span><span class="bn" lang="bn">জানালার আসন</span></button>

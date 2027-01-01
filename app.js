@@ -18,14 +18,19 @@ const PLANS = {
   bench: { en: 'From above: benches shared by several people', bn: 'ওপর থেকে: কয়েকজন মিলে বসার বেঞ্চ' }
 };
 function drawPlan(box) {
-  const kind = box.dataset.plan, s = document.createElementNS(SVG, 'svg');
+  const kind = box.dataset.plan, caption = say(PLANS[kind].en, PLANS[kind].bn);
+  if (box.querySelector('svg')) {
+    box.querySelector('p').textContent = caption;
+    return;
+  }
+  const s = document.createElementNS(SVG, 'svg');
   s.setAttribute('viewBox', '0 0 300 170'); s.setAttribute('aria-hidden', 'true');
   const r = (x, y, w, h, o = 1, rx = 5) => { const e = document.createElementNS(SVG, 'rect'); for (const [k, v] of Object.entries({ x, y, width: w, height: h, rx, opacity: o, fill: 'currentColor' })) e.setAttribute(k, v); s.append(e); };
   if (kind === 'open') for (let c = 0; c < 6; c++) for (const y of [14, 47, 96, 129]) { r(18 + c * 46, y, 30, 27); r(18 + c * 46, y, 7, 27, .55); }
   if (kind === 'bench') for (let c = 0; c < 3; c++) for (const y of [14, 98]) { r(18 + c * 94, y, 20, 58); r(62 + c * 94, y, 20, 58); }
   if (kind === 'cabseat') for (const c of [0, 1]) { const x = 14 + c * 140; r(x, 12, 132, 4, .5, 0); r(x, 12, 4, 112, .5, 0); r(x + 128, 12, 4, 112, .5, 0); r(x, 120, 44, 4, .5, 0); r(x + 88, 120, 44, 4, .5, 0); for (const y of [22, 53, 84]) { r(x + 10, y, 32, 27); r(x + 90, y, 32, 27); } }
   if (kind === 'cabbed') { r(20, 10, 4, 150, .5, 0); r(276, 10, 4, 150, .5, 0); for (const x of [30, 164]) for (const y of [48, 118]) { r(x, y, 106, 17); r(x + (x < 100 ? 4 : 80), y - 11, 22, 10, .55); } r(149, 22, 3, 138, .3, 0); }
-  box.replaceChildren(s, el('p', say(PLANS[kind].en, PLANS[kind].bn)));
+  box.replaceChildren(s, el('p', caption));
 }
 
 // ---- Fares ----
@@ -84,13 +89,15 @@ function still() { // the drawing behind the 3D view, for when 3D can't start
 function pick(code, spot = state.spot) {
   const art = article(code), spots = SPOTS[$('[data-plan]', art).dataset.plan];
   if (!spots.includes(spot)) spot = spots[0];
+  const changed = state.code !== code;
   state.code = code; state.spot = spot;
   for (const b of $$('[data-class]')) b.setAttribute('aria-pressed', b.dataset.class === code);
   for (const b of $$('[data-spot]')) { b.hidden = !spots.includes(b.dataset.spot); b.setAttribute('aria-pressed', b.dataset.spot === spot); }
   $('#classname').replaceChildren(...$$('h3 span', art).flatMap(s => [s.cloneNode(true), ' ']));
   $('#classshort').replaceChildren(...$$('.short span', art).map(s => s.cloneNode(true)));
   $('#viewer').dataset.code = code; still();
-  showFares(); if (view) view.go();
+  if (changed) showFares();
+  view?.go();
 }
 
 $$('[data-set-lang]').forEach(b => b.onclick = () => setLang(b.dataset.setLang));
@@ -127,6 +134,15 @@ async function start3D() {
   const outside = buildOutside(); scene.add(outside.group);
   const coaches = {}, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const look = { yaw: 0, pitch: 0, ty: 0, tp: 0 }, target = new THREE.Vector3();
+  const motion = $('#motion');
+  let paused = calm;
+  motion.hidden = calm;
+  motion.onclick = () => {
+    paused = !paused;
+    $('.en', motion).textContent = paused ? 'Resume motion' : 'Pause motion';
+    $('.bn', motion).textContent = paused ? 'গতি চালু করুন' : 'গতি থামান';
+    wake();
+  };
   let used = false, seen = true, last = 0, shown = '', raf = 0;
   const wake = () => { if (!raf && seen && !document.hidden) raf = requestAnimationFrame(frame); };
   const clamp = () => { look.tp = Math.max(-1.1, Math.min(0.9, look.tp)); };
@@ -136,16 +152,16 @@ async function start3D() {
     for (const [k, v] of Object.entries(coaches)) { if (!v.group.parent) scene.add(v.group); v.group.visible = k === state.code; }
     const s = c.spots[state.spot]; target.set(...s.pos);
     look.yaw = Math.atan2(Math.sin(look.yaw), Math.cos(look.yaw)); look.ty = s.yaw; look.tp = s.pitch;
-    if (shown !== state.code || calm) { cam.position.copy(target); look.yaw = look.ty; look.pitch = look.tp; } // a new coach starts at once, a new place glides
+    if (shown !== state.code || paused) { cam.position.copy(target); look.yaw = look.ty; look.pitch = look.tp; } // a new coach starts at once, a new place glides
     if (shown !== state.code) { shown = state.code; setNight(!!c.night, outside.group); }
     wake();
   }
   function frame(t) {
-    raf = 0; const dt = Math.min(0.05, (t - last) / 1000 || 0.016), k = calm ? 1 : 1 - Math.exp(-dt * 7); last = t;
+    raf = 0; const dt = Math.min(0.05, (t - last) / 1000 || 0.016), k = paused ? 1 : 1 - Math.exp(-dt * 7); last = t;
     cam.position.lerp(target, k); look.yaw += (look.ty - look.yaw) * k; look.pitch += (look.tp - look.pitch) * k;
     cam.rotation.set(look.pitch, look.yaw, 0);
-    if (!calm) { outside.move.position.z = (outside.move.position.z + dt * 13) % outside.loop; for (const f of coaches[state.code].fans) f.rotation.y += dt * 9; }
-    renderer.render(scene, cam); if (!calm) wake();
+    if (!paused) { outside.move.position.z = (outside.move.position.z + dt * 13) % outside.loop; for (const f of coaches[state.code].fans) f.rotation.y += dt * 9; }
+    renderer.render(scene, cam); if (!paused) wake();
   }
   function size() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h * 1.2 ? 72 : 62; cam.updateProjectionMatrix(); wake(); }
   stage.insertBefore(renderer.domElement, hint);
@@ -163,4 +179,21 @@ async function start3D() {
   view = { go, hint: () => { hint.textContent = say('Drag to look around', 'চারপাশ দেখতে টেনে ঘোরান'); } };
   view.hint(); go(); size(); $('#turn').hidden = false; stage.classList.add('on');
 }
-start3D().catch(() => { $('#hint').textContent = say('3D is not available here, so this is a still drawing.', 'এখানে থ্রিডি চলছে না, তাই স্থির ছবি দেখানো হচ্ছে।'); });
+// Wait for fragment navigation so readers jumping to a class skip the WebGL download.
+const viewerObserver = new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting) return;
+  viewerObserver.disconnect();
+  start3D().catch(() => {
+    $('.spots').hidden = true;
+    $('#motion').hidden = true;
+    $('#stage').removeAttribute('tabindex');
+    $('#stage').removeAttribute('role');
+    $('#stage').removeAttribute('aria-label');
+    $('#hint').textContent = say('3D is not available here, so this is a still drawing.', 'এখানে থ্রিডি চলছে না, তাই স্থির ছবি দেখানো হচ্ছে।');
+  });
+});
+if (location.hash) {
+  window.addEventListener('load', () => viewerObserver.observe($('#stage')), { once: true });
+} else {
+  viewerObserver.observe($('#stage'));
+}
